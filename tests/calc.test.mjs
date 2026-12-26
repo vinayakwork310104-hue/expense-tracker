@@ -53,3 +53,16 @@ test('gems sleep until three categories have spending', () => {
   assert.ok(C.sleepers(cats, lit('est')).some(c => c.id === 'est' && !c.off));
   const three = lit('groc', 'eat', 'trav'); assert.equal(C.sleepers(cats, three), three);
 });
+
+const loan = (S, date, kind, amount, who = 'Rahul') => { const id = 'l' + n++; (S.loans ||= {})[id] = { id, date, kind, who, amount, at: n }; return id; };
+test('part payments bring a loan down until it is paid back', () => {
+  const S = mk(); loan(S, '2026-12-01', 'lent', 2000); loan(S, '2026-12-05', 'back', 500); let x = C.loans(S); assert.deepEqual([x.lent, x.took, x.open.length, x.open[0].back, x.open[0].left], [1500, 0, 1, 500, 1500]);
+  loan(S, '2026-12-09', 'back', 1500, ' rahul '); x = C.loans(S); assert.deepEqual([x.lent, x.open.length, x.done.length, x.done[0].left], [0, 0, 1, 0]);
+  loan(S, '2026-12-20', 'lent', 300); x = C.loans(S); assert.deepEqual([x.open[0].total, x.open[0].back, x.open[0].left, x.open[0].list.length], [300, 0, 300, 4]);
+});
+test('lending and borrowing with one person stay separate, and neither is spending', () => {
+  const S = mk({ budgets: { '2026-12': { amount: 1000 } } }); loan(S, '2026-12-01', 'lent', 100.1); loan(S, '2026-12-01', 'took', 700); loan(S, '2026-12-02', 'paid', 200); loan(S, '2026-12-02', 'back', 100.1); const x = C.loans(S);
+  assert.deepEqual([x.lent, x.took], [0, 500]); const m = C.month(S, '2026-12', '2026-12-26'); assert.equal(m.spent, 0); assert.equal(m.left, 1000);
+});
+test('deleting a repayment opens the loan again, and old data without loans works', () => { const S = mk(); loan(S, '2026-12-01', 'lent', 100); const id = loan(S, '2026-12-02', 'back', 100); S.loans[id].del = true; assert.equal(C.loans(S).lent, 100); assert.deepEqual(C.loans(mk()).all, []); });
+test('favourites follow what is bought most often', () => { const S = mk(); for (let i = 1; i <= 3; i++) add(S, `2026-12-0${i}`, 60, { name: 'Milk' }); for (let i = 1; i <= 2; i++) add(S, `2026-12-1${i}`, 20, { name: 'Tea' }); assert.deepEqual(C.favourites(S, '2026-12-26').map(x => x.name), ['Milk', 'Tea']); for (let i = 3; i <= 5; i++) add(S, `2026-12-1${i}`, 20, { name: 'Tea' }); assert.deepEqual(C.favourites(S, '2026-12-26').map(x => x.name), ['Tea', 'Milk']); });

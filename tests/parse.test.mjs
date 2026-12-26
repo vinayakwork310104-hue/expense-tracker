@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { parse } from '../app/js/parse.js';
+import { parse, parseLoan } from '../app/js/parse.js';
 const today = '2026-12-26'; // Saturday
 const P = (t, learned) => parse(t, { today, learned });
 const one = (text, name, amount, cat, pay = null, date = today) => test(text, () => {
@@ -7,20 +7,20 @@ const one = (text, name, amount, cat, pay = null, date = today) => test(text, ()
   assert.deepEqual([i.name, i.amount, i.cat, i.pay, i.date, i.sure], [name, amount, cat, pay, date, true]); assert.equal(r.split, false);
 });
 one('Apple 150', 'Apple', 150, 'groc'); one('Apple 150 by cash', 'Apple', 150, 'groc', 'cash'); one('apple 150 cash', 'Apple', 150, 'groc', 'cash');
-one('Sabzi 200', 'Sabzi', 200, 'groc'); one('Chai pe 30 rupaye kharch kiye', 'Chai', 30, 'eat'); one('chai ka kharcha 30 rupees', 'Chai', 30, 'eat');
+one('Sabzi 200', 'Vegetables', 200, 'groc'); one('Chai pe 30 rupaye kharch kiye', 'Tea', 30, 'eat'); one('chai ka kharcha 30 rupees', 'Tea', 30, 'eat');
 one('I spent 220 rupees on lunch with upi', 'Lunch', 220, 'eat', 'upi'); one('₹1,500 petrol by credit card', 'Petrol', 1500, 'trav', 'card'); one('petrol 1,25,000', 'Petrol', 125000, 'trav');
-one('auto ke liye dedh sau diye', 'Auto', 150, 'trav'); one('sabzi dhai sau', 'Sabzi', 250, 'groc'); one('kirana sadhe teen sau cash se', 'Kirana', 350, 'groc', 'cash');
-one('shoes do hazaar paanch sau', 'Shoes', 2500, 'shop'); one('dinner one hundred and fifty', 'Dinner', 150, 'eat'); one('chai tees rupaye', 'Chai', 30, 'eat'); one('shirt 1.5k', 'Shirt', 1500, 'shop'); one('laptop 2 hazaar', 'Laptop', 2000, 'shop');
-one('2 kg apples 300', '2 kg apples', 300, 'groc'); one('milk 500ml 35', 'Milk 500 ml', 35, 'groc'); one('do samose 40', 'Do samose', 40, 'eat'); one('bread and butter 90', 'Bread and butter', 90, 'groc');
+one('auto ke liye dedh sau diye', 'Auto', 150, 'trav'); one('sabzi dhai sau', 'Vegetables', 250, 'groc'); one('kirana sadhe teen sau cash se', 'Groceries', 350, 'groc', 'cash');
+one('shoes do hazaar paanch sau', 'Shoes', 2500, 'shop'); one('dinner one hundred and fifty', 'Dinner', 150, 'eat'); one('chai tees rupaye', 'Tea', 30, 'eat'); one('shirt 1.5k', 'Shirt', 1500, 'shop'); one('laptop 2 hazaar', 'Laptop', 2000, 'shop');
+one('2 kg apples 300', '2 kg apples', 300, 'groc'); one('milk 500ml 35', 'Milk 500 ml', 35, 'groc'); one('do samose 40', '2 samosas', 40, 'eat'); one('bread and butter 90', 'Bread and butter', 90, 'groc');
 one('iphone 15 cover 499', 'Iphone 15 cover', 499, 'shop'); one('movie ticket 350 gpay', 'Movie ticket', 350, 'fun', 'upi'); one('phone recharge 299', 'Phone recharge', 299, 'bill'); one('metro card recharge 200', 'Metro card recharge', 200, 'trav');
 one('kal petrol 500', 'Petrol', 500, 'trav', null, '2026-12-25'); one('yesterday dinner 800 by card', 'Dinner', 800, 'eat', 'card', '2026-12-25'); one('parso auto 90', 'Auto', 90, 'trav', null, '2026-12-24');
 one('lunch 250 on monday', 'Lunch', 250, 'eat', null, '2026-12-21'); one('lunch 250 on 5th', 'Lunch', 250, 'eat', null, '2026-12-05'); one('5 dec lunch 250', 'Lunch', 250, 'eat', null, '2026-12-05'); one('lunch 250 on 30th december', 'Lunch', 250, 'eat', null, '2025-12-30');
-one('सब्ज़ी 200 रुपये कैश', 'सब्जी', 200, 'groc', 'cash'); one('चाय पे ३० रुपये खर्च किए', 'चाय', 30, 'eat'); one('ऑटो डेढ़ सौ', 'ऑटो', 150, 'trav'); one('coffee 99.50', 'Coffee', 99.5, 'eat'); one('2 chai 40', '2 chai', 40, 'eat'); one('12 eggs 84', '12 eggs', 84, 'groc'); one('Bought 3 shirts for 1500 using debit card', '3 shirts', 1500, 'shop', 'card'); one('150 apple', 'Apple', 150, 'groc'); one('milk 35 rs.', 'Milk', 35, 'groc'); one('chai 20/-', 'Chai', 20, 'eat');
+one('सब्ज़ी 200 रुपये कैश', 'Vegetables', 200, 'groc', 'cash'); one('चाय पे ३० रुपये खर्च किए', 'Tea', 30, 'eat'); one('ऑटो डेढ़ सौ', 'Auto', 150, 'trav'); one('coffee 99.50', 'Coffee', 99.5, 'eat'); one('2 chai 40', '2 tea', 40, 'eat'); one('12 eggs 84', '12 eggs', 84, 'groc'); one('Bought 3 shirts for 1500 using debit card', '3 shirts', 1500, 'shop', 'card'); one('150 apple', 'Apple', 150, 'groc'); one('milk 35 rs.', 'Milk', 35, 'groc'); one('chai 20/-', 'Tea', 20, 'eat');
 const many = (text, want, split = false) => test(text, () => { const r = P(text); assert.deepEqual(r.items.map(i => [i.name, i.amount, i.pay]), want); assert.equal(r.split, split); });
-many('Auto 80 and lunch 220', [['Auto', 80, null], ['Lunch', 220, null]]); many('chai 20, samosa 30 aur auto 100 by cash', [['Chai', 20, 'cash'], ['Samosa', 30, 'cash'], ['Auto', 100, 'cash']]);
+many('Auto 80 and lunch 220', [['Auto', 80, null], ['Lunch', 220, null]]); many('chai 20, samosa 30 aur auto 100 by cash', [['Tea', 20, 'cash'], ['Samosa', 30, 'cash'], ['Auto', 100, 'cash']]);
 many('apple 150 cash and milk 60 upi', [['Apple', 150, 'cash'], ['Milk', 60, 'upi']]); many('apple 150 banana 60', [['Apple', 150, null], ['Banana', 60, null]], true); many('150 apple 60 milk', [['Apple', 150, null], ['Milk', 60, null]], true);
 many('150 for apple and 60 for milk', [['Apple', 150, null], ['Milk', 60, null]]); many('bread and butter 90 and eggs 84', [['Bread and butter', 90, null], ['Eggs', 84, null]]);
-many('aaj maine 2 samosa 30 aur ek chai 10 li', [['2 samosa', 30, null], ['Ek chai', 10, null]]); many('movie 2 tickets 600', [['Movie 2 tickets', 600, null]], true); many('chai 10 samosa 15', [['Chai', 10, null], ['Samosa', 15, null]], true); many('20 chai 15 samosa', [['Chai', 20, null], ['Samosa', 15, null]], true);
+many('aaj maine 2 samosa 30 aur ek chai 10 li', [['2 samosa', 30, null], ['1 tea', 10, null]]); many('movie 2 tickets 600', [['Movie 2 tickets', 600, null]], true); many('chai 10 samosa 15', [['Tea', 10, null], ['Samosa', 15, null]], true); many('20 chai 15 samosa', [['Tea', 20, null], ['Samosa', 15, null]], true);
 test('unknown names are not guessed silently', () => { const i = P('zorbix 400').items[0]; assert.equal(i.sure, false); assert.equal(i.amount, 400); });
 test('learned names win', () => { const i = P('zorbix 400', { zorbix: { cat: 'fun' } }).items[0]; assert.deepEqual([i.cat, i.sure], ['fun', true]); assert.equal(P('Apple 50000', { apple: { cat: 'shop' } }).items[0].cat, 'shop'); });
 test('typos get a suggestion but still ask', () => { const i = P('pertol 500').items[0]; assert.deepEqual([i.cat, i.sure], ['trav', false]); });
@@ -31,3 +31,15 @@ test('repeats', () => {
   r = P('Netflix 199 every month by card'); assert.deepEqual(r.repeat, { every: 1, times: null }); assert.deepEqual([r.items[0].name, r.items[0].pay], ['Netflix', 'card']);
   r = P('rent 8000 har mahine'); assert.deepEqual(r.repeat, { every: 1, times: null }); assert.equal(r.items[0].amount, 8000);
 });
+one('doodh 60', 'Milk', 60, 'groc'); one('दूध 60 रुपये', 'Milk', 60, 'groc'); one('do kilo pyaz 80', '2 kilo onions', 80, 'groc'); one('ghar ka kiraya 8000', 'House rent', 8000, 'home'); one('auto ka kiraya 90', 'Auto fare', 90, 'trav'); one('bread aur butter 90', 'Bread and butter', 90, 'groc'); one('aloo paratha 60', 'Aloo paratha', 60, 'eat'); one('chana masala 120', 'Chana masala', 120, 'eat'); one('pani puri 40', 'Pani puri', 40, 'eat');
+one('jhadu 120', 'Broom', 120, 'house'); one('detergent 180', 'Detergent', 180, 'house'); one('मोमबत्ती 40', 'Candles', 40, 'house'); one('garbage bags 90', 'Garbage bags', 90, 'house');
+one('blinkit 450', 'Blinkit', 450, 'quick'); one('Blinkit se doodh 60', 'Milk from Blinkit', 60, 'quick'); one('milk from zepto 90 by card', 'Milk from Zepto', 90, 'quick', 'card'); one('ब्लिंकिट से दूध 60', 'Milk from Blinkit', 60, 'quick');
+test('names in Hindi script are never shown in Hindi script', () => { for (const x of ['राहुल 500', 'खीर 60', 'नमकीन 40', 'क्षमा 20', 'ज़रूरत 90']) assert.doesNotMatch(P(x).items[0].name, /[\u0900-\u097f]/); assert.equal(P('राहुल 500').items[0].name, 'Rahul'); });
+test('a choice made for the English name covers the Hindi word', () => { assert.equal(P('doodh 60', { milk: { cat: 'eat' } }).items[0].cat, 'eat'); assert.equal(P('sabzi 60', { sabzi: { cat: 'other' } }).items[0].amount, 60); });
+const L = (text, kind, who, amount, date = today) => test('loan: ' + text, () => { const r = parseLoan(text, { today }); assert.ok(r); assert.deepEqual([r.kind, r.who, r.amount, r.date], [kind, who, amount, date]); });
+L('lent 500 to Rahul', 'lent', 'Rahul', 500); L('I lent 2000 to Rahul Sharma yesterday', 'lent', 'Rahul Sharma', 2000, '2026-12-25'); L('Rahul ko 500 udhaar diye', 'lent', 'Rahul', 500); L('राहुल को 500 रुपये उधार दिए', 'lent', 'Rahul', 500); L('Rahul borrowed 300 from me', 'lent', 'Rahul', 300); L('gave Rahul 500 as loan', 'lent', 'Rahul', 500);
+L('borrowed 1000 from Priya', 'took', 'Priya', 1000); L('Rahul se 1000 udhaar liye', 'took', 'Rahul', 1000); L('Priya lent me 700', 'took', 'Priya', 700);
+L('Rahul ne 200 wapas kiye', 'back', 'Rahul', 200); L('राहुल ने 200 वापस किए', 'back', 'Rahul', 200); L('got 200 back from Rahul', 'back', 'Rahul', 200); L('Rahul returned 200 to me', 'back', 'Rahul', 200); L('Rahul paid me back 200', 'back', 'Rahul', 200);
+L('paid back 300 to Priya', 'paid', 'Priya', 300); L('I paid Priya back 300', 'paid', 'Priya', 300); L('Priya ko 300 wapas kiye', 'paid', 'Priya', 300);
+test('a loan can carry a note', () => { assert.equal(parseLoan('lent Rahul 500 for lunch', { today }).note, 'Lunch'); });
+for (const x of ['home loan 5000', 'ghar wapas auto 100', 'return ticket 500', 'return gift 300', 'back pain medicine 200', 'got cab back home 200', 'Apple 150', 'car loan emi 4000', 'personal loan 3000 by card', 'backpack 900']) test('not a loan: ' + x, () => assert.equal(parseLoan(x, { today }), null));

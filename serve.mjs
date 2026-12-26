@@ -1,6 +1,6 @@
 // Small local server for the app. Only this computer can reach it.
 import { createServer } from 'node:http'; import { readFile } from 'node:fs/promises'; import { extname, join, normalize, sep } from 'node:path'; import { fileURLToPath } from 'node:url'; import { exec } from 'node:child_process';
-const root = fileURLToPath(new URL('./app/', import.meta.url)), port = 4321, url = `http://localhost:${port}`;
+const root = fileURLToPath(new URL('./app/', import.meta.url)), port = +process.env.PORT || 4321, url = `http://localhost:${port}`;
 const type = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 const open = () => { if (process.argv.includes('--open')) exec(`start "" "${url}"`); };
 createServer(async (q, r) => {

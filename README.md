@@ -12,8 +12,12 @@
 - `Auto 80 and lunch 220`
 - `Kal petrol 500 by card`
 - `Phone EMI 2400 for 3 months`
+- `Blinkit se doodh 60` (saved as "Milk from Blinkit")
+- `Lent Rahul 500`, `Rahul ne 200 wapas kiye`, `Borrowed 1000 from Priya`, `Paid back 300 to Priya`
+
+Hindi words are saved in English. Money lent or borrowed is kept apart from spending.
 
 ## For developers
-- `app/js/calc.js`: all money calculations. `app/js/parse.js`: understands typed and spoken text. `app/js/store.js`: saving, backups. `app/js/art.js`: gem and necklace. `app/js/app.js`: screens.
+- `app/js/calc.js`: all money calculations. `app/js/parse.js`: understands typed and spoken text. `app/js/hindi.js`: Hindi words and their English names. `app/js/store.js`: saving, backups. `app/js/art.js`: gem and necklace. `app/js/app.js`: screens.
 - `npm test` runs the checks. There is nothing to install.
 - `design/` holds the early design options.

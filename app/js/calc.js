@@ -98,11 +98,27 @@ export function topItems(list, n = 5) {
   const o = {}; for (const e of list) { if (e.est || e.ruleId) continue; const k = e.name.toLowerCase(), x = o[k] ||= { name: e.name, cat: e.cat, n: 0, total: 0 }; x.n++; x.total = r2(x.total + e.amount); }
   return Object.values(o).sort((a, b) => b.total - a.total).slice(0, n);
 }
-/** One-tap favourites: things bought at least twice in the last 60 days, most frequent first. */
+/** One-tap favourites: things bought at least twice in the last 60 days, most frequent first. The latest price is used. */
 export function favourites(S, today, n = 8) {
   const from = addDays(today, -60), o = {};
   for (const e of live(S.expenses).filter(e => e.date >= from && !e.ruleId && !e.est).sort(byDate)) { const k = e.name.toLowerCase(), x = o[k] ||= { name: e.name, cat: e.cat, pay: e.pay, amount: e.amount, n: 0 }; x.n++; }
   return Object.values(o).filter(x => x.n > 1).sort((a, b) => b.n - a.n).slice(0, n);
+}
+/**
+ * Money lent and borrowed, one entry per person and direction. Never counted as spending.
+ * Once everything is paid back, the next loan to the same person starts from zero.
+ */
+export const sideOf = kind => kind === 'lent' || kind === 'back' ? 'lent' : 'took';
+export const loanKey = (side, who) => `${side}:${who.trim().replace(/\s+/g, ' ').toLowerCase()}`;
+export function loans(S) {
+  const o = {};
+  for (const e of live(S.loans || {}).sort((a, b) => a.date.localeCompare(b.date) || a.at - b.at)) {
+    const side = sideOf(e.kind), key = loanKey(side, e.who), x = o[key] ||= { key, side, who: e.who, total: 0, back: 0, left: 0, since: e.date, last: e.date, list: [] };
+    if (e.kind === side) { if (x.total && x.left === 0) { x.total = 0; x.back = 0; x.since = e.date; } x.total = r2(x.total + e.amount); } else x.back = r2(x.back + e.amount);
+    x.left = r2(x.total - x.back); x.last = e.date; x.list.unshift(e);
+  }
+  const all = Object.values(o).sort((a, b) => b.left - a.left || b.last.localeCompare(a.last)), sum = side => r2(all.reduce((a, x) => a + (x.side === side ? Math.max(0, x.left) : 0), 0));
+  return { all, open: all.filter(x => x.left > 0), done: all.filter(x => x.left <= 0), lent: sum('lent'), took: sum('took') };
 }
 /** False for payments the app recorded by itself, so a day with only those still gets asked about. */
 const byHand = S => e => !e.ruleId || S.rules[e.ruleId]?.start === e.date;
