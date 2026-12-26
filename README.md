@@ -1,6 +1,8 @@
 # All-in-One Expense Tracker
 
-**Start it:** double-click `Start Expense Tracker.cmd`. It opens at http://localhost:4321. Keep the small black window open while you use it.
+**Web app (phone and laptop):** https://vinayakwork310104-hue.github.io/expense-tracker/
+
+**Or start it on this PC:** double-click `Start Expense Tracker.cmd`. It opens at http://localhost:4321. Keep the small black window open while you use it.
 
 **Your data** is saved only in the browser you use, so always open it in the same one (Chrome is best for voice). Save a backup from Settings now and then.
 
