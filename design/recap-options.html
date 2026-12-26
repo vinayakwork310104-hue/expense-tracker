@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recap and year looks</title>
+<meta name="claude:search" content="Three design directions for the monthly recap and year screens of a personal expense tracker: a crystal cave, a stained glass rose window and a jewelled necklace. Each is shown on a laptop and a phone with sample spending.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--cream:#f6ecd9;--soft:#cdc4b4;--dim:#a8a092;--disp:"Fraunces",Georgia,serif;
+--groc:#12a573;--shop:#a763d9;--eat:#c98a1b;--trav:#3f86ee;--bill:#e0466b;--fun:#0fa3b1;--est:#a39a8c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#07090c;color:var(--cream);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h2,h3,p{margin:0;font-weight:inherit}
+.top{display:flex;flex-wrap:wrap;gap:14px 32px;align-items:center;justify-content:space-between;padding:20px max(3vw,16px)}
+.top p{color:var(--soft);font-size:15px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{font:inherit;cursor:pointer;min-height:44px;padding:0 18px;border-radius:99px;border:1px solid #ffffff24;background:none;color:var(--soft)}
+.tabs button[aria-selected=true]{background:var(--cream);color:#14110c;font-weight:600}
+.tabs button:focus-visible{outline:2px solid var(--cream);outline-offset:3px}
+.look{display:none;padding:0 max(3vw,16px) 56px}.look.on{display:block}
+.look>h2{font:400 32px/1.1 var(--disp);margin:34px 0 16px}.look>h2:first-child{margin-top:4px}
+.stage{display:flex;gap:28px;align-items:flex-start;justify-content:center}
+.lap,.ph{flex:none;height:760px;overflow:hidden;position:relative;background:var(--bg);box-shadow:0 40px 90px #000a}
+.lap{width:1180px;border-radius:20px;border:1px solid #ffffff26}
+.ph{width:360px;border-radius:44px;border:9px solid #1c1f24;padding:18px 20px 0}
+@media(max-width:1000px){.stage{flex-direction:column;align-items:center}}
+.nav{display:flex;align-items:center;gap:26px;padding:20px 30px 0;font-size:15px;color:var(--soft)}
+.nav b{font:500 25px/1 var(--disp);color:var(--cream);margin-right:14px}.nav .now{color:var(--cream);font-weight:600}.nav span:last-child{margin-left:auto}
+.glass{background:linear-gradient(150deg,#ffffff1c,#ffffff0a);border:1px solid #ffffff24;border-radius:20px;padding:15px 18px;box-shadow:inset 0 1px 0 #ffffff22}
+h3{font:500 20px/1.15 var(--disp)}
+.num{font-family:var(--disp);font-weight:300;line-height:1.05}
+.sub{color:var(--soft);font-size:14px;line-height:1.45}
+.head{display:flex;align-items:flex-end;gap:34px;padding:14px 30px 0}
+.head h2{font:400 44px/1.02 var(--disp);flex:1}
+.head .num{font-size:32px}
+.pic{display:block;width:100%}
+.four{display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;gap:14px;padding:0 30px;position:absolute;bottom:24px;left:0;right:0}
+.three{display:grid;grid-template-columns:252px 1fr 252px;gap:4px;padding:2px 22px 0;align-items:start}
+.three>div{display:flex;flex-direction:column;gap:14px}
+.l{display:flex;align-items:center;gap:9px;font-size:14px;line-height:1.3;padding:3.5px 0}h3+.l{margin-top:6px}
+.l::before{content:"";width:9px;height:9px;transform:rotate(45deg);background:var(--c);flex:none}
+.l b{margin-left:auto;font-weight:600}.l i{font-style:normal;color:var(--dim);width:62px;text-align:right;font-size:13px}
+.seg{display:flex;gap:4px;margin-bottom:14px}.seg i{flex:1;height:3px;border-radius:3px;background:#ffffff3a}.seg i.x{background:var(--cream)}
+.ph .big{font:300 46px/1.05 var(--disp)}
+.ph .glass{padding:12px 16px;margin-top:12px}
+svg text{font-family:"Hanken Grotesk",sans-serif;fill:var(--cream)}
+#tip{position:fixed;pointer-events:none;z-index:9;background:var(--cream);color:#17130d;padding:7px 12px;border-radius:10px;font-size:14px;font-weight:500;display:none;max-width:260px}
+#cave{--bg:radial-gradient(700px 300px at 50% 62%,#1c7f8a55,transparent 72%),radial-gradient(600px 420px at 12% 0,#4a2a8a66,transparent 70%),radial-gradient(560px 380px at 92% 6%,#12604f66,transparent 70%),#080b18}
+#rose{--bg:radial-gradient(520px 520px at 50% 55%,#3f5ccc4d,transparent 72%),radial-gradient(500px 420px at 0 0,#6b173a66,transparent 70%),radial-gradient(500px 420px at 100% 100%,#6b45104d,transparent 70%),#0a0913}
+#neck{--bg:radial-gradient(760px 380px at 50% 44%,#0f7a5a66,transparent 72%),radial-gradient(500px 360px at 100% 0,#123f6e66,transparent 70%),radial-gradient(500px 360px at 0 100%,#5c163566,transparent 70%),#04110e}
+@media(prefers-reduced-motion:no-preference){
+.on .grow{transform-box:fill-box;transform-origin:50% 100%;animation:g .9s cubic-bezier(.2,.9,.2,1) both;animation-delay:calc(var(--i)*45ms)}
+.on .hang{transform-origin:var(--o);animation:h 2.2s ease-out both;animation-delay:calc(var(--i)*35ms)}
+.on .turn{transform-box:view-box;transform-origin:50% 50%;animation:t 1.1s cubic-bezier(.2,.9,.2,1) both}
+@keyframes g{from{transform:scaleY(.1)}}@keyframes h{0%{transform:rotate(9deg)}30%{transform:rotate(-6deg)}60%{transform:rotate(3deg)}}@keyframes t{from{transform:rotate(-24deg) scale(.86)}}}
+</style>
+</head>
+<body>
+<header class="top"><p>Three new looks for the monthly recap and the year. Sample expenses, 2026.</p>
+<div class="tabs" role="tablist"><button role="tab" data-k="cave" aria-selected="true">1. Crystal cave</button><button role="tab" data-k="rose" aria-selected="false">2. Stained glass</button><button role="tab" data-k="neck" aria-selected="false">3. The necklace</button></div></header>
+<main id="main"></main><div id="tip"></div>
+<script>
+{
+const C={groc:'Groceries',shop:'Shopping',eat:'Eating out',trav:'Travel',bill:'Bills',fun:'Entertainment',est:'Estimates'},K=Object.keys(C),LIM=28000;
+const MN='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+const Y=[[5200,3100,4800,1900,2900,1400],[4900,2200,5300,1600,2900,2100],[5400,6800,5900,2300,2900,1800],[5100,2500,6200,2100,2900,2600],[5600,3300,6900,9400,2900,3200],[5300,1900,5200,1700,2900,1500],[5500,2800,5600,1800,2900,1900],[5800,5200,6400,2000,2900,2300],[5200,2400,5700,1900,2900,1700],[5900,6100,6600,2200,2900,2500],[7200,8900,7300,2700,2900,2800],[4350,4099,6870,1200,3348,1850,850]].map(r=>Object.fromEntries(K.map((k,i)=>[k,r[i]||0])));
+const N={shop:{3:1200,5:2600,7:3900,14:700,28:500},groc:{1:620,4:540,6:1480,7:350,9:260,11:480,13:390,15:720,18:430,20:310,22:640,25:370,29:610},eat:{1:480,2:160,4:210,6:520,8:1650,10:180,12:240,13:390,14:760,16:170,19:230,21:690,22:320,23:190,26:250,27:310,28:550},trav:{2:120,5:240,8:680,10:90,12:110,16:140,19:120,21:360,23:130,26:90,27:180,30:440},bill:{1:1500,10:649,12:299,20:452},fun:{8:900,14:600,21:500,28:600,30:200},est:{}};
+const days=Array.from({length:30},(_,i)=>Object.fromEntries(K.map(k=>[k,N[k][i+1]||0])));
+const f=n=>'₹'+Math.round(n).toLocaleString('en-IN'),kk=n=>'₹'+(n/1000).toFixed(1)+'k',v=k=>`var(--${k})`,sum=o=>Object.values(o).reduce((a,b)=>a+b,0),avg=a=>sum(a)/a.length;
+const topk=o=>K.reduce((a,k)=>o[k]>o[a]?k:a,K[0]);
+const T=Y.map(sum),dT=days.map(sum),nov=Y[10],oct=Y[9],yc=Object.fromEntries(K.map(k=>[k,sum(Y.map(m=>m[k]))])),yT=sum(T);
+const over=T.map((t,i)=>t>LIM?i:-1).filter(i=>i>=0),full=T.slice(0,11),low=full.indexOf(Math.min(...full)),usual=avg(full.filter(t=>t<=LIM));
+const bd=dT.indexOf(Math.max(...dT)),dw=sum(dT.slice(1,8)),quiet=dT.filter(x=>!x).length;
+const poly=(p,c,o=1)=>`<polygon points="${p.map(q=>q.map(n=>n.toFixed(1)).join()).join(' ')}" fill="${c}" opacity="${o}"/>`;
+let uid=0;
+
+/* 1. crystals: height is the amount, coloured bands are categories */
+function crystal(x,b,w,h,parts,tip,i,ghost){
+ const id='c'+uid++,ap=[x-w*.1,b-h],s=Math.min(w*.8,h*.32),L=[x-w/2,b-h+s],R=[x+w/2,b-h+s*1.45],a=[x-w*.2,b-h+s*1.35],c=[x+w*.2,b-h+s*1.75],B=q=>[q,b],out=[B(x-w/2),L,ap,R,B(x+w/2)];
+ if(ghost)return `<g data-t="${tip}"><polygon points="${out.map(q=>q.join()).join(' ')}" fill="#fff" fill-opacity=".06" stroke="#f6ecd9" stroke-opacity=".5" stroke-dasharray="3 4"/></g>`;
+ let y=b,t=sum(parts),q='';for(const k of K)if(parts[k]){const H=parts[k]/t*h;q+=`<rect x="${x-w/2}" y="${y-H}" width="${w}" height="${H+.6}" fill="${v(k)}"/>`;y-=H}
+ const body=`<g clip-path="url(#${id})">${q}</g>`+poly([B(x-w/2),L,a,B(x-w*.2)],'#fff',.3)+poly([B(x-w*.2),a,c,B(x+w*.2)],'#fff',.06)+poly([B(x+w*.2),c,R,B(x+w/2)],'#000',.38)+poly([L,ap,a],'#fff',.55)+poly([a,ap,c],'#fff',.24)+poly([c,ap,R],'#000',.16);
+ return `<clipPath id="${id}">${poly(out,'#000')}</clipPath><g transform="matrix(1 0 0 -1 0 ${2*b})" opacity=".2">${body}</g><g class="grow" style="--i:${i}" data-t="${tip}">${body}<path d="M${L} L${ap} L${R}" fill="none" stroke="#fff" stroke-opacity=".7"/></g>`}
+const floor=(w,b,h)=>`<ellipse cx="${w/2}" cy="${b}" rx="${w*.56}" ry="${h*.13}" fill="url(#mist)"/><path d="M0 ${b}H${w}" stroke="#bfeef0" stroke-opacity=".35"/>`;
+const defs='<defs><radialGradient id="mist"><stop stop-color="#7fe3e6" stop-opacity=".35"/><stop offset="1" stop-color="#7fe3e6" stop-opacity="0"/></radialGradient></defs>';
+const back=(w,b,h)=>Array.from({length:19},(_,i)=>{const x=i/18*w,H=h*(.2+.32*Math.abs(Math.sin(i*2.3))),q=w/24;return poly([[x-q,b],[x-q*.7,b-H*.8],[x-q*.1,b-H],[x+q*.7,b-H*.7],[x+q,b]],i%2?'#26356b':'#1b4a5c',.35)}).join('');
+function caveMonth(w,h,sm){const b=h*.86,m=Math.max(...K.map(k=>Math.max(nov[k],oct[k]))),H=b-(sm?34:46),ks=K.filter(k=>nov[k]),st=w/ks.length,cw=sm?26:78;
+ return `<svg class="pic" viewBox="0 0 ${w} ${h}">${defs}${back(w,b,h)}${floor(w,b,h)}${ks.map((k,i)=>{const x=(i+.5)*st,hh=nov[k]/m*H;const sh=(dx,sc,ww,rot)=>`<g transform="rotate(${rot} ${x+dx*cw} ${b})">${crystal(x+dx*cw,b+3,cw*ww,hh*sc,{[k]:1},`${C[k]} in November: ${f(nov[k])}`,i+2)}</g>`;return sh(-.42,.66,.5,-11)+sh(.44,.74,.46,10)+sh(-.72,.36,.42,-22)+sh(.76,.42,.4,20)+crystal(x,b,cw,hh,{[k]:nov[k]},`${C[k]} in November: ${f(nov[k])}`,i)+sh(-.3,.3,.4,-7)+sh(.36,.24,.36,9)+`<text x="${x-cw*.1}" y="${b-hh-12}" text-anchor="middle" font-size="${sm?13:18}" font-weight="600">${sm?kk(nov[k]):f(nov[k])}</text>`+(sm?'':`<text x="${x}" y="${b+24}" text-anchor="middle" font-size="15">${C[k]}</text>`)}).join('')}</svg>`}
+function caveYear(w,h,sm){const b=h*.87,m=Math.max(...T),H=b-(sm?18:42),st=w/12.4,cw=st*(sm?.86:.46),ly=b-LIM/m*H;
+ return `<svg class="pic" viewBox="0 0 ${w} ${h}">${back(w,b,h)}${floor(w,b,h)}${T.map((t,i)=>{const x=(i+.7)*st,hh=t/m*H;const sh=(j,dx,rot)=>{const k=K[j];return sm?'':`<g transform="rotate(${rot} ${x+dx*cw} ${b})">${crystal(x+dx*cw,b+3,cw*.5,Math.max(12,Y[i][k]/m*H),{[k]:1},`${C[k]} in ${MN[i]}: ${f(Y[i][k])}`,i+2)}</g>`};return sh(2,-.5,-14)+sh(1,.5,13)+crystal(x,b,cw,hh,Y[i],`${MN[i]}: ${f(t)}, mostly ${C[topk(Y[i])].toLowerCase()}`,i)+sh(0,-.72,-24)+sh(3,.74,23)+sh(4,-.3,-6)+sh(5,.32,7)+`<text x="${x}" y="${b+(sm?17:24)}" text-anchor="middle" font-size="${sm?13:15}">${sm?MN[i][0]:MN[i]}</text>`+(sm?'':`<text x="${x-5}" y="${b-hh-9}" text-anchor="middle" font-size="14" font-weight="600">${kk(t)}</text>`)}).join('')}<path d="M0 ${ly}H${w}" stroke="#f6ecd9" stroke-dasharray="2 7" stroke-linecap="round" stroke-width="2" opacity=".75"/>${sm?'':`<text x="22" y="${ly-9}" font-size="13">Limit ${f(LIM)}</text>`}</svg>`}
+
+/* 2. rose window: each petal is a month (or day), each pane a category */
+const P=(r,a)=>[300+r*Math.sin(a),300-r*Math.cos(a)],pt=(r,a)=>P(r,a).map(n=>n.toFixed(1)).join(' ');
+function rose(rows,tips,lab,mid,lim){const n=rows.length,r0=108,R=250,tt=rows.map(sum),m=Math.max(...tt),g=n>12?.012:.02,S=(R-r0)/m;let s='';
+ rows.forEach((o,i)=>{const x=i/n*2*Math.PI+g,y=(i+1)/n*2*Math.PI-g,c=(x+y)/2;let r=r0,q='';const ks=K.filter(k=>o[k]);
+  ks.forEach((k,j)=>{const e=r+o[k]*S,a=r+(j?1.6:0),z=j==ks.length-1?Math.min(14,o[k]*S*.5+3):0;
+   q+=`<path d="M${pt(a,x)}L${pt(e-z,x)}L${pt(e,c)}L${pt(e-z,y)}L${pt(a,y)}Z" fill="${v(k)}"/><path d="M${pt(a,x)}L${pt(e-z,x)}L${pt(e,c)}L${pt(a,c)}Z" fill="#fff" opacity="${(.12+.2*Math.abs(Math.cos(c-.6))).toFixed(2)}"/><path d="M${pt(a,c)}L${pt(e,c)}L${pt(e-z,y)}L${pt(a,y)}Z" fill="#000" opacity="${(.06+.2*Math.abs(Math.sin(c-.6))).toFixed(2)}"/>`;r=e});
+  s+=`<path d="M${pt(r0,x)}L${pt(R,x)}L${pt(R+8,c)}L${pt(R,y)}L${pt(r0,y)}Z" fill="${ks.length?v(topk(o)):'#f6ecd9'}" opacity=".24"/><path d="M${pt(r0,x)}L${pt(R,x)}L${pt(R+8,c)}L${pt(r0,c)}Z" fill="#fff" opacity=".07"/><g data-t="${tips(i)}">${q||`<circle cx="${P(r0+9,c)[0]}" cy="${P(r0+9,c)[1]}" r="4" fill="#f6ecd9"/>`}</g>`+lab(i,c)});
+ const ring=(r,q=1.5)=>`<circle cx="300" cy="300" r="${r}" fill="none" stroke="#d9b36a" stroke-width="${q}"/>`;
+ const small=Array.from({length:24},(_,i)=>{const a=i/24*2*Math.PI,b=(i+1)/24*2*Math.PI,c=(a+b)/2;return `<path d="M${pt(86,a)}L${pt(104,c)}L${pt(86,b)}Z" fill="#d9b36a" opacity="${.35+.4*Math.abs(Math.cos(c/2-.3))}"/>`}).join('');
+ return `<svg class="pic" viewBox="0 0 600 600"><circle cx="300" cy="300" r="264" fill="#05060f" opacity=".72"/><g class="turn">${s}${small}${ring(262,3)}${ring(106)}${lim?`<circle cx="300" cy="300" r="${r0+lim*S}" fill="none" stroke="#f6ecd9" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round" opacity=".85"/>`:''}</g><circle cx="300" cy="300" r="84" fill="#080914" stroke="#d9b36a"/><text x="300" y="282" text-anchor="middle" font-size="16" style="fill:var(--soft)">${mid[0]}</text><text x="300" y="315" text-anchor="middle" font-size="${mid[1].length>7?32:36}" style="font-family:var(--disp);font-weight:300">${mid[1]}</text><text x="300" y="340" text-anchor="middle" font-size="15" style="fill:var(--soft)">${mid[2]}</text></svg>`}
+const out=(t,c)=>{const [x,y]=P(281,c);return `<text x="${x}" y="${y+6}" text-anchor="middle" font-size="17">${t}</text>`};
+const roseMonth=()=>rose(days,i=>`${i+1} November: ${dT[i]?f(dT[i]):'nothing spent, a pearl'}`,(i,c)=>[0,4,9,14,19,24,29].includes(i)?out(i+1,c):'',['You spent',f(sum(nov)),'in November']);
+const roseYear=()=>rose(Y,i=>`${MN[i]}: ${f(T[i])}, mostly ${C[topk(Y[i])].toLowerCase()}`,(i,c)=>out(MN[i],c),['You spent',f(yT),'so far in 2026'],LIM);
+
+/* 3. necklace: stone area is the amount, colour is the top category */
+const cut={groc:8,shop:6,eat:4,trav:10,bill:3,fun:5,est:12};
+function stone(x,y,R,k){const n=cut[k],o=n==4||n==3?0:.5,p=(r,j)=>[x+r*Math.sin((j+o)/n*2*Math.PI),y-r*Math.cos((j+o)/n*2*Math.PI)],A=r=>Array.from({length:n},(_,j)=>p(r,j));let s='';
+ for(let j=0;j<n;j++){const l=.5+.5*Math.cos((j+o+.5)/n*2*Math.PI+.8),u=.5+.5*Math.cos((j+o)/n*2*Math.PI+.8);
+ s+=poly([p(R,j),p(R*.76*Math.cos(Math.PI/n)+R*.1,j+.5),p(R,j+1)],l>.5?'#fff':'#000',(Math.abs(l-.5)*.9).toFixed(2))+poly([p(R,j),p(R*.76*Math.cos(Math.PI/n)+R*.1,j+.5),p(R*.5,j),p(R*.76*Math.cos(Math.PI/n)+R*.1,j-.5)],u>.5?'#fff':'#000',(Math.abs(u-.5)*.75).toFixed(2))}
+ return `<circle cx="${x}" cy="${y}" r="${R*1.32}" fill="${v(k)}" opacity=".2"/>`+poly(A(R),v(k))+s+poly(A(R*.5),'#fff',.26)+`<polygon points="${A(R).map(q=>q.join()).join(' ')}" fill="none" stroke="#e6c27a" stroke-width="${R>14?2:1}" stroke-linejoin="round"/>`}
+const ring=(x,y,R,o)=>{let a=0,s='';const t=sum(o),p=(r,q)=>[x+r*Math.sin(q),y-r*Math.cos(q)];for(const k of K)if(o[k]){const w=o[k]/t*2*Math.PI,n=Math.max(1,Math.round(w/.42)),z=w/n;for(let i=0;i<n;i++){const A=a+i*z,B=A+z,m=(A+B)/2,l=.5+.5*Math.cos(m+.8);s+=poly([p(R,A),p(R*1.03,m),p(R,B),p(R*.42,B),p(R*.42,A)],v(k))+poly([p(R,A),p(R*1.03,m),p(R*.72,m)],'#fff',.12+l*.45)+poly([p(R*1.03,m),p(R,B),p(R*.72,m)],'#fff',.04+l*.2)+poly([p(R,B),p(R*.72,m),p(R*.42,B)],'#000',.1+.32*(1-l))+poly([p(R*.42,A),p(R*.72,m),p(R*.42,B)],'#fff',.05+l*.28)}a+=w}
+ return `<circle cx="${x}" cy="${y}" r="${R*1.3}" fill="${v(topk(o))}" opacity=".18"/>${s}<circle cx="${x}" cy="${y}" r="${R*.42}" fill="#06231b" stroke="#e6c27a" stroke-opacity=".7"/><circle cx="${x}" cy="${y}" r="${R*1.04}" fill="none" stroke="#e6c27a" stroke-width="${R>30?2.5:1.5}"/>`};
+const pearl=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#efe4d0"/><circle cx="${x-r*.3}" cy="${y-r*.3}" r="${r*.4}" fill="#fff"/>`;
+const arc=(w,y0,d,e)=>({at:t=>{const a=Math.PI*(1-t);return [w/2+(w/2-e)*Math.cos(a),y0+d*Math.sin(a)]}});
+const chain=(c)=>{const p='M'+Array.from({length:61},(_,i)=>c.at(i/60).map(n=>n.toFixed(1)).join(' ')).join('L');return `<path d="${p}" fill="none" stroke="#7d5f28" stroke-width="2"/><path d="${p}" fill="none" stroke="#e6c27a" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 8"/>`};
+function neckYear(w,h,sm){const c=arc(w,sm?8:4,sm?178:215,sm?26:44),m=Math.max(...T),M=sm?25:46;
+ return `<svg class="pic" viewBox="0 0 ${w} ${h}">${chain(c)}${T.map((t,i)=>{const q=(i+.5)/12,x=c.at(0)[0]+(w-2*c.at(0)[0])*q,a=Math.acos(1-2*q)/Math.PI,[X,Yy]=sm?c.at((i+.6)/12.2):c.at(a),R=M*Math.sqrt(t/m),y=Yy+(sm?8:16)+R;return `<g class="hang" style="--i:${i};--o:${X}px ${Yy}px" data-t="${MN[i]}: ${f(t)}, mostly ${C[topk(Y[i])].toLowerCase()}"><path d="M${X} ${Yy}V${y-R}" stroke="#e6c27a" stroke-width="3"/>${ring(X,y,R,Y[i])}</g>`+(sm?'':`<text x="${X}" y="${y+R+21}" text-anchor="middle" font-size="15">${MN[i]}</text><text x="${X}" y="${y+R+40}" text-anchor="middle" font-size="15" font-weight="600">${kk(t)}</text>`)}).join('')}</svg>`}
+function neckMonth(w,h,sm){const c=arc(w,sm?14:16,sm?86:96,sm?14:40),dm=Math.max(...dT),ks=K.filter(k=>nov[k]).sort((a,b)=>nov[a]-nov[b]),od=[ks[0],ks[2],ks[4],ks[5],ks[3],ks[1]],m=Math.max(...K.map(k=>nov[k])),M=sm?30:68;
+ const drops=od.map((k,i)=>{const q=(i+.5)/6*(sm?.96:.9)+(sm?.02:.05),[X,y0]=c.at(Math.acos(1-2*q)/Math.PI),R=M*Math.sqrt(nov[k]/m),y=y0+(sm?30:38)+R;return `<g class="hang" style="--i:${i*4};--o:${X}px ${y0}px" data-t="${C[k]}: ${f(nov[k])}"><path d="M${X} ${y0}V${y-R}" stroke="#e6c27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 6"/>${stone(X,y,R,k)}</g>`+(sm?'':`<text x="${X}" y="${y+R+24}" text-anchor="middle" font-size="15">${C[k]}</text><text x="${X}" y="${y+R+44}" text-anchor="middle" font-size="17" font-weight="600">${f(nov[k])}</text>`)}).join('');
+ return `<svg class="pic" viewBox="0 0 ${w} ${h}">${chain(c)}${drops}${days.map((o,i)=>{const q=(i+.5)/30,[x,y]=c.at(Math.acos(1-2*q)/Math.PI),R=(sm?2:5)+(sm?6:14)*Math.sqrt(dT[i]/dm);return `<g data-t="${i+1} November: ${dT[i]?f(dT[i]):'nothing spent, a pearl'}">${dT[i]?stone(x,y,R,topk(o)):pearl(x,y,sm?4:8)}</g>`}).join('')}</svg>`}
+
+const nav=n=>`<div class="nav"><b>Ratna</b>${['Today','Month','Year','Recurring'].map(x=>`<span${x==n?' class="now"':''}>${x}</span>`).join('')}<span>${n=='Year'?'2026, up to 26 December':'November recap'}</span></div>`;
+const G=(h,b)=>`<div class="glass"><h3>${h}</h3>${b}</div>`,sub=s=>`<div class="sub" style="margin-top:5px">${s}</div>`;
+const li=(k,a,b='')=>`<div class="l" style="--c:${v(k)}">${C[k]}<b>${a}</b>${b&&`<i>${b}</i>`}</div>`;
+const dl=k=>{const d=nov[k]-oct[k];return d?(d>0?'▲ ':'▼ ')+f(Math.abs(d)):'same'};
+const nk=K.filter(k=>nov[k]).sort((a,b)=>nov[b]-nov[a]),yk=[...K].sort((a,b)=>yc[b]-yc[a]);
+const nT=sum(nov),oT=sum(oct);
+const mc=[G('Compared with October',nk.map(k=>li(k,f(nov[k]),dl(k))).join('')),G('Your biggest day',`<div class="num" style="font-size:32px;margin-top:6px">${f(dT[bd])}</div>`+sub(`Saturday ${bd+1} November. ${f(days[bd].shop)} of it was Diwali shopping.`)),G('Diwali week',`<div class="num" style="font-size:32px;margin-top:6px">${f(dw)}</div>`+sub(`2 to 8 November was ${Math.round(dw/nT*100)}% of the whole month.`)),G('For December',sub(`Your usual month is about ${f(usual)}. Go back to that and you’ll finish ${f(LIM-usual)} under your limit.`))];
+const share=G('Where the year went',yk.map(k=>li(k,f(yc[k]),Math.round(yc[k]/yT*100)+'%')).join(''));
+const yd=[G('Lightest month',`<div class="num" style="font-size:32px;margin-top:6px">${MN[low]}, ${f(T[low])}</div>`+sub(`${f(LIM-T[low])} under your limit.`)),G('Over the limit twice',sub(`May by ${f(T[4]-LIM)}, when travel jumped to ${f(Y[4].trav)}. November by ${f(T[10]-LIM)}, for Diwali.`)),G('Room to spend more?',sub(`Yes, a little. A usual month leaves ${f(LIM-usual)} unused, so you could save it for festivals and trips.`))];
+const mh=`<div class="head"><h2>November sparkled, and went ${f(nT-LIM)} over</h2><div><div class="sub">You spent</div><div class="num">${f(nT)}</div></div><div><div class="sub">More than October</div><div class="num">${f(nT-oT)}</div></div><div><div class="sub">No-spend days</div><div class="num">${quiet}</div></div></div>`;
+const yh=`<div class="head"><h2>You kept to your limit in ${full.length-over.length} of ${full.length} months</h2><div><div class="sub">Spent so far</div><div class="num">${f(yT)}</div></div><div><div class="sub">Average full month</div><div class="num">${f(avg(full))}</div></div></div>`;
+const seg='<div class="seg"><i class="x"></i><i class="x"></i><i></i><i></i><i></i></div>';
+const phM=(p,w)=>`<div class="ph">${seg}<div class="sub">Your November</div><div class="big">${f(nT)}</div><div class="sub">${f(nT-LIM)} over your limit, mostly Diwali</div><div style="margin:12px ${w?"auto":"-10px"} 0;${w?`width:${w}px`:""}">${p}</div><div class="glass">${nk.map(k=>li(k,f(nov[k]),dl(k))).join('')}</div>${G('For December',sub(`A usual month would finish ${f(LIM-usual)} under your limit.`))}</div>`;
+const phY=(p,w)=>`<div class="ph">${seg}<div class="sub">Your 2026 so far</div><div class="big">${f(yT)}</div><div class="sub">Within your limit in ${full.length-over.length} of ${full.length} full months</div><div style="margin:12px ${w?"auto":"-10px"} 0;${w?`width:${w}px`:""}">${p}</div><div class="glass">${yk.map(k=>li(k,f(yc[k]),Math.round(yc[k]/yT*100)+'%')).join('')}</div>${G('Room to spend more?',sub(`A usual month leaves ${f(LIM-usual)} unused.`))}</div>`;
+const wide=(n,h,p,c)=>`<div class="lap">${nav(n)}${h}<div style="margin-top:14px">${p}</div><div class="four">${c.join('')}</div></div>`;
+const round=(n,p,a,b,h)=>`<div class="lap">${nav(n)}<div class="three"><div><h2 style="font:400 35px/1.06 var(--disp);margin:14px 0 6px">${h}</h2>${a}</div><div>${p}</div><div style="padding-top:14px">${b}</div></div></div>`;
+const S=(m,y)=>`<h2>Monthly recap</h2><div class="stage">${m}</div><h2>Year</h2><div class="stage">${y}</div>`;
+const lim=G('Against your limit',`<div class="num" style="font-size:32px;margin-top:6px">${f(nT-LIM)} over</div>`+sub(`Your limit was ${f(LIM)}. You had ${quiet} no-spend days.`));
+const looks={
+cave:S(wide('Month',mh,caveMonth(1180,366),mc)+phM(caveMonth(322,235,1)),wide('Year',yh,caveYear(1180,374),[share,...yd])+phY(caveYear(322,235,1))),
+rose:S(round('Month',roseMonth(),mc[0]+lim,mc[1]+mc[2]+mc[3],'November, day by day')+phM(roseMonth(),285),round('Year',roseYear(),share+yd[0],yd[1]+yd[2]+G('Biggest month',`<div class="num" style="font-size:32px;margin-top:6px">Nov, ${f(T[10])}</div>`+sub('Shopping and eating out made up half of it.')),`Within your limit in ${full.length-over.length} of ${full.length} months`)+phY(roseYear(),285)),
+neck:S(wide('Month',mh,neckMonth(1180,372),mc)+phM(neckMonth(322,215,1)),wide('Year',yh,neckYear(1180,380),[share,...yd])+phY(neckYear(322,240,1)))};
+document.getElementById('main').innerHTML=Object.entries(looks).map(([k,h])=>`<section class="look${k=='cave'?' on':''}" id="${k}">${h}</section>`).join('');
+const fit=()=>{const W=document.documentElement.clientWidth,w=W-2*Math.max(W*.03,16),wd=W>1000,z=Math.min(1.15,(w-28)/1545);document.querySelectorAll('.lap').forEach(e=>e.style.zoom=wd?z:w/1182);document.querySelectorAll('.ph').forEach(e=>e.style.zoom=wd?z:Math.min(1,w/362))};
+fit();addEventListener('resize',fit);
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.look').forEach(e=>e.classList.toggle('on',e.id==b.dataset.k));document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x==b));scrollTo(0,0)});
+const tip=document.getElementById('tip');
+addEventListener('pointermove',e=>{const t=e.target.closest?.('[data-t]');tip.style.display=t?'block':'none';if(t){tip.textContent=t.dataset.t;tip.style.left=Math.min(e.clientX+14,innerWidth-270)+'px';tip.style.top=e.clientY+16+'px'}});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Expense tracker looks</title>
+<meta name="claude:search" content="Three design directions for a personal expense tracker home screen, each shown on a laptop and a phone with sample spending. Dark backgrounds, cream serif headings and jewel colours.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=Cormorant+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--cream:#f6ecd9;--soft:#c9bfae;--dim:#a39a8c;
+--groc:#12a573;--shop:#a763d9;--eat:#c98a1b;--trav:#3f86ee;--bill:#e0466b;--fun:#0fa3b1;--est:#a39a8c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#07090c;color:var(--cream);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--cream);outline-offset:3px}
+h1,h2,h3,p{margin:0;font-weight:inherit}
+.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between;padding:20px max(3vw,16px)}
+.top p{color:var(--soft);font-size:15px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{min-height:44px;padding:0 18px;border-radius:99px;border:1px solid #ffffff24;background:none;color:var(--soft)}
+.tabs button[aria-selected=true]{background:var(--cream);color:#14110c;border-color:var(--cream);font-weight:600}
+.look{display:none;padding:0 max(3vw,16px) 48px}.look.on{display:block}
+.stage{display:flex;gap:28px;align-items:flex-start;justify-content:center}
+.lap{width:1180px;height:760px;flex:none;border-radius:20px;border:1px solid #ffffff26;overflow:hidden;position:relative;background:var(--bg);box-shadow:0 40px 90px #000a}
+.ph{width:360px;height:760px;flex:none;border-radius:44px;border:9px solid #1c1f24;overflow:hidden;position:relative;background:var(--bg);box-shadow:0 40px 90px #000a}
+.why{max-width:70ch;margin:26px auto 0;color:var(--soft);text-align:center}
+@media(max-width:1000px){.stage{flex-direction:column;align-items:center}}
+
+/* shared app parts */
+.nav{display:flex;align-items:center;gap:26px;padding:20px 30px 0;font-size:15px;color:var(--soft)}
+.nav b{font:500 25px/1 var(--disp);color:var(--cream);margin-right:14px}
+.nav .now{color:var(--cream);font-weight:600}
+.log{margin-left:auto;display:flex;align-items:center;gap:10px;height:44px;width:340px;padding:0 6px 0 18px;border-radius:99px;background:#ffffff12;border:1px solid #ffffff2b;color:var(--dim)}
+.mic{margin-left:auto;width:34px;height:34px;border-radius:50%;background:var(--cream);display:grid;place-items:center;flex:none}
+.mic svg{width:18px}
+.glass{background:linear-gradient(150deg,#ffffff17,#ffffff08);border:1px solid #ffffff1f;border-radius:20px;padding:18px 20px;box-shadow:inset 0 1px 0 #ffffff1c}
+h3{font:500 21px/1.15 var(--disp)}
+.num{font-family:var(--disp);font-variant-numeric:lining-nums}
+.sub{color:var(--soft);font-size:14px}
+.row{display:flex;align-items:center;gap:12px;padding:8px 0;font-size:15px}
+.row+.row{border-top:1px solid #ffffff14}
+.row span:last-child{margin-left:auto;font-weight:600}
+.row small{display:block;color:var(--dim);font-size:13px;line-height:1.3}
+.ico{width:32px;height:32px;flex:none}
+.bar{height:7px;border-radius:9px;background:#ffffff17;margin-top:5px}
+.bar i{display:block;height:100%;border-radius:9px;box-shadow:0 0 14px var(--c);background:var(--c)}
+.cat{font-size:14px;margin-top:11px}.cat div:first-child{display:flex;justify-content:space-between}
+.cat div:first-child span:first-child::before{content:"";display:inline-block;width:9px;height:9px;transform:rotate(45deg);background:var(--c);margin-right:10px}
+svg{display:block}svg text{font-family:"Hanken Grotesk",sans-serif}
+
+/* phone */
+.pin{padding:26px 20px 0;height:100%;display:flex;flex-direction:column}
+.pt{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--soft)}
+.pt b{font:500 23px/1 var(--disp);color:var(--cream)}
+.fav{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:14px}
+.fav div{text-align:center;font-size:13px;line-height:1.25;padding:9px 2px;border-radius:16px;background:#ffffff0f;border:1px solid #ffffff1a}
+.fav .ico{margin:0 auto 4px;width:28px;height:28px}
+.fav small{display:block;color:var(--dim);font-size:13px}
+.heard{margin-top:12px;padding:13px 16px;border-radius:20px;background:#ffffff14;border:1px solid #ffffff2e}
+.heard em{font:400 21px/1.2 var(--disp);font-style:normal}
+.chips{display:flex;gap:6px;margin-top:8px;font-size:13px}
+.chips span{padding:3px 10px;border-radius:99px;background:#ffffff17}
+.chips span:first-child{background:color-mix(in srgb,var(--groc) 45%,transparent)}
+.dock{margin:auto -20px 0;display:flex;justify-content:space-around;align-items:center;padding:10px 14px 18px;background:#0007;border-top:1px solid #ffffff1a;font-size:13px;color:var(--soft)}
+.dock .mic{margin:-34px 0 0;width:70px;height:70px;box-shadow:0 0 0 7px #ffffff14,0 0 44px var(--glow)}
+.dock .mic svg{width:30px}
+
+/* A */
+#a{--disp:"Fraunces",serif;--glow:#12a573;--bg:radial-gradient(700px 520px at 40% 48%,#0f5c4a88,transparent 70%),radial-gradient(520px 420px at 96% 4%,#1d3f8a77,transparent 70%),radial-gradient(520px 420px at 0 100%,#6b173a77,transparent 70%),#081114}
+.ga{display:grid;grid-template-columns:264px 1fr 290px;gap:18px;padding:18px 30px}
+.ga>div{display:flex;flex-direction:column;gap:14px}
+.gemwrap{position:relative}.gemtxt{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.gemtxt .num{font-size:60px;line-height:1;font-weight:300}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.trio .glass{padding:12px 16px}.trio .num{font-size:25px;line-height:1.2}
+/* B */
+#b{--disp:"Playfair Display",serif;--glow:#e0466b;--bg:radial-gradient(800px 480px at 78% 0,#7a183c99,transparent 70%),radial-gradient(700px 480px at 0 70%,#4a1f6b77,transparent 70%),#140a10}
+.gb{padding:26px 40px 0}
+.gb h2{font:400 60px/1.03 var(--disp);max-width:760px;letter-spacing:-.01em}
+.lead{display:grid;grid-template-columns:1fr 250px;gap:40px;align-items:end}
+.lead .num{font-size:52px;line-height:1.05}
+.strata{margin:6px -40px 0}
+.cols{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:34px;padding-top:14px}
+.cols>div+div{border-left:1px solid #ffffff24;padding-left:34px}
+.cols p{color:var(--soft);font-size:15px;margin-top:6px}
+/* C */
+#c{--disp:"Cormorant Garamond",serif;--glow:#3f86ee;--bg:radial-gradient(760px 560px at 34% 42%,#1c3f9966,transparent 70%),radial-gradient(500px 420px at 100% 100%,#0d6a6677,transparent 70%),#070b1a}
+#c h3{font-size:26px}#c .nav b{font-size:31px}
+.gc{display:grid;grid-template-columns:1fr 330px;gap:26px;padding:16px 30px}
+.gc h2{font:500 42px/1.05 var(--disp)}
+.box{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin-top:12px}
+.box .wd{font-size:13px;color:var(--dim);text-align:center}
+.cell{height:92px;border-radius:15px;position:relative;background:#02040d99;box-shadow:inset 0 3px 10px #000b,inset 0 -1px 0 #ffffff1c}
+.cell.today{box-shadow:0 0 0 2px var(--cream),0 0 30px #3f86ee99}
+.cell u{position:absolute;left:9px;top:5px;font-size:13px;color:var(--soft);text-decoration:none}
+.cell svg{position:absolute;inset:0;width:100%;height:100%}
+.side{display:flex;flex-direction:column;gap:13px}
+.mini{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin-top:12px}
+.mini .cell{height:31px;border-radius:8px}.mini u{display:none}
+#tip{position:fixed;pointer-events:none;z-index:9;background:var(--cream);color:#17130d;padding:7px 12px;border-radius:10px;font-size:14px;font-weight:500;display:none;max-width:260px}
+[data-t]{cursor:default}
+@media(prefers-reduced-motion:no-preference){.look.on .stage{animation:in .6s cubic-bezier(.2,.8,.2,1)}@keyframes in{from{transform:translateY(16px)}}}
+</style>
+</head>
+<body>
+<header class="top"><p>Three looks for the home screen. Sample expenses, December 2026.</p>
+<div class="tabs" role="tablist"><button role="tab" id="ta" data-k="a" aria-selected="true">A. The cut gem</button><button role="tab" id="tb" data-k="b" aria-selected="false">B. The magazine</button><button role="tab" id="tc" data-k="c" aria-selected="false">C. The jewel box</button></div></header>
+<main id="main"></main><div id="tip"></div>
+<script>
+{
+const C={groc:'Groceries',shop:'Shopping',eat:'Eating out',trav:'Travel',bill:'Bills and subscriptions',fun:'Entertainment',est:'Estimates'};
+const K=Object.keys(C), BUD=28000;
+const D=[{groc:640,bill:2400,trav:60},{eat:180,trav:80},{groc:220},{eat:340,trav:120},{eat:620,fun:450},{groc:980,eat:260},{trav:90},{eat:150,groc:130},{},{bill:649,trav:70},{eat:280},{shop:1850,eat:540},{groc:760,eat:720},{trav:110},{est:500},{est:350},{eat:210,trav:80},{groc:310,fun:300},{eat:880,fun:600,trav:240},{groc:890,shop:1299,eat:430},{},{trav:90,eat:160},{groc:270,bill:299},{eat:760,trav:180},{eat:1120,fun:500,shop:950},{groc:150,trav:80,eat:220}];
+const f=n=>'₹'+Math.round(n).toLocaleString('en-IN'), v=k=>`var(--${k})`;
+const sum=o=>Object.values(o).reduce((a,b)=>a+b,0), day=D.map(sum), tot=sum(day), left=BUD-tot;
+const cat=Object.fromEntries(K.map(k=>[k,D.reduce((a,d)=>a+(d[k]||0),0)]));
+const wkend=i=>[5,6].includes((i+1)%7), avg=a=>sum(a)/a.length; // 1 Dec 2026 is a Tuesday
+const we=avg(day.filter((_,i)=>wkend(i))), wd=avg(day.filter((_,i)=>!wkend(i)));
+const per=left/5, pace=BUD*26/31-tot, quiet=day.filter(x=>!x).length;
+const P={groc:'M9 14h14l-2 10H11zM12 14c0-7 8-7 8 0',shop:'M8 12h16v13H8zM12 12c0-7 8-7 8 0',eat:'M11 7v7a2 2 0 0 0 4 0V7M13 16v9M21 7c-3 3-3 8 0 10v8',trav:'M8 21v-6l3-6h10l3 6v6zM8 15h16M11 21v3M21 21v3',bill:'M10 7h12v18l-3-2-3 2-3-2-3 2zM13 12h6M13 16h6',fun:'M12 9l12 7-12 7z'};
+const ico=k=>`<svg class="ico" viewBox="0 0 32 32"><path d="M16 1 29 8v16L16 31 3 24V8z" fill="${v(k)}" opacity=".38"/><path d="M16 1 29 8v16L16 31 3 24V8z" fill="none" stroke="${v(k)}"/><g transform="translate(4 4) scale(.75)"><path d="${P[k]}" fill="none" stroke="#fff6e6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;
+const mic='<span class="mic"><svg viewBox="0 0 24 24" fill="none" stroke="#17130d" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>';
+const nav=`<div class="nav"><b>Ratna</b><span class="now">Today</span><span>Month</span><span>Year</span><span>Recurring</span><div class="log">Try “chai 30 cash” ${mic}</div></div>`;
+const tx=[['groc','Apple','Cash',150],['eat','Lunch','UPI',220],['trav','Auto','Cash',80]];
+const rows=tx.map(t=>`<div class="row">${ico(t[0])}<span>${t[1]}<small>${C[t[0]]}, ${t[2]}</small></span><span>${f(t[3])}</span></div>`).join('');
+const cats=K.filter(k=>k!='est').sort((a,b)=>cat[b]-cat[a]).map(k=>`<div class="cat" style="--c:${v(k)}"><div><span>${C[k]}</span><span>${f(cat[k])}</span></div><div class="bar"><i style="width:${cat[k]/Math.max(...Object.values(cat))*100}%"></i></div></div>`).join('');
+const pol=(r,a)=>[(200+r*Math.sin(a)).toFixed(1),(200-r*Math.cos(a)).toFixed(1)].join();
+
+// A: every category is an arc of the stone, cut into facets
+function gem(){let a=0,s='';for(const k of K){const w=cat[k]/tot*2*Math.PI,g=.018,n=Math.max(1,Math.round(w/.2)),st=(w-2*g)/n;let q='';
+ for(let i=0;i<n;i++){const x=a+g+i*st,y=x+st,m=(x+y)/2,l=.5+.5*Math.cos(m+.8);
+  const T=(p,o,c='#fff')=>`<polygon points="${p.join(' ')}" fill="${c}" opacity="${o.toFixed(2)}"/>`;
+  q+=`<polygon points="${pol(188,x)} ${pol(194,m)} ${pol(188,y)} ${pol(122,y)} ${pol(122,x)}" fill="${v(k)}"/>`+T([pol(188,x),pol(194,m),pol(158,m)],.1+l*.42)+T([pol(194,m),pol(188,y),pol(158,m)],.05+l*.2)+T([pol(188,x),pol(158,m),pol(122,x)],.28*(1-l),'#000')+T([pol(188,y),pol(158,m),pol(122,y)],.12+.3*(1-l),'#000')+T([pol(122,x),pol(158,m),pol(122,y)],.06+l*.26)}
+ s+=`<g data-t="${C[k]}: ${f(cat[k])}, ${Math.round(cat[k]/tot*100)}% of spending">${q}</g>`;a+=w}
+ return `<svg viewBox="0 0 400 400" width="100%" style="filter:drop-shadow(0 0 34px #12a57355)">${s}<circle cx="200" cy="200" r="114" fill="#071013cc" stroke="#ffffff30"/></svg>`}
+const bars=(h,w)=>{const m=Math.max(...day),b=w/31;return `<svg viewBox="0 0 ${w} ${h+20}" width="100%">${Array.from({length:31},(_,i)=>{const x=i*b+1,V=day[i]||0,H=Math.max(3,V/m*h);return `<g data-t="${i+1} December: ${i>25?'still to come':V?f(V):'nothing spent'}"><rect x="${i*b}" y="0" width="${b}" height="${h}" fill="transparent"/><rect x="${x}" y="${h-H}" width="${b-2}" height="${H}" rx="3" fill="${i==25?'#f6ecd9':i>25?'#ffffff22':wkend(i)?'var(--eat)':'var(--groc)'}"/></g>`}).join('')}${[1,10,20,31].map(d=>`<text x="${(d-.5)*b}" y="${h+17}" fill="#c9bfae" font-size="13" text-anchor="${d==31?'end':d==1?'start':'middle'}">${d}</text>`).join('')}</svg>`};
+const phone=top=>`<div class="ph"><div class="pin"><div class="pt"><b>Ratna</b><span>Sat, 26 December</span></div>${top}<div class="heard"><em>“Apple 150 by cash”</em><div class="chips"><span>Groceries</span><span>₹150</span><span>Cash</span></div></div><div class="fav">${[['eat','Chai',20],['trav','Auto',80],['groc','Milk',35],['eat','Lunch',220]].map(q=>`<div>${ico(q[0])}${q[1]}<small>${f(q[2])}</small></div>`).join('')}</div><div style="margin-top:14px">${rows.split('<div class="row">').slice(1,3).map(x=>'<div class="row">'+x).join('')}</div><div class="dock"><span>Today</span><span>Month</span>${mic}<span>Year</span><span>More</span></div></div></div>`;
+const A=`<div class="lap">${nav}<div class="ga">
+<div><div class="glass"><h3>Where it goes</h3>${cats}</div><div class="glass"><h3>Coming up</h3><div class="row">${ico('bill')}<span>Phone EMI<small>1 January, 2 of 3</small></span><span>₹2,400</span></div></div><div class="glass"><h3>Paid with today</h3><div class="row"><span>Cash</span><span>${f(230)}</span></div><div class="row"><span>UPI</span><span>${f(220)}</span></div></div></div>
+<div><div class="gemwrap" style="width:506px;margin:0 auto">${gem()}<div class="gemtxt"><span class="sub">Left to spend</span><span class="num">${f(left)}</span><span class="sub">of ${f(BUD)}</span></div></div>
+<div class="trio"><div class="glass"><div class="sub">Safe per day</div><div class="num">${f(per)}</div></div><div class="glass"><div class="sub">Under pace by</div><div class="num">${f(pace)}</div></div><div class="glass"><div class="sub">No-spend days</div><div class="num">${quiet}</div></div></div></div>
+<div><div class="glass"><h3>Today, ${f(day[25])}</h3>${rows}</div><div class="glass"><h3>A weekend day costs ${(we/wd).toFixed(1)} times a weekday</h3><div class="sub" style="margin:4px 0 12px">Gold bars are weekends</div>${bars(150,250)}</div><div class="glass"><h3>Biggest day</h3><div class="sub">1 December, ${f(day[0])}, mostly your EMI</div></div></div></div></div>`
++phone(`<div class="gemwrap" style="width:262px;margin:12px auto 0">${gem()}<div class="gemtxt"><span class="sub">Left</span><span class="num" style="font-size:38px">${f(left)}</span><span class="sub">${f(per)} a day</span></div></div>`);
+
+// B: running total, stacked by category, rising toward the budget line
+function strata(w,h,lab){const X=i=>i/31*w,Y=n=>h-n/(BUD*1.06)*h;let base=Array(27).fill(0),s='';
+ for(const k of K){let r=0;const c=[0,...D.map(d=>r+=d[k]||0)],up=base.map((b,i)=>b+c[i]);
+  const cur=a=>a.map((n,i)=>i?`C${X(i-.5)} ${Y(a[i-1])} ${X(i-.5)} ${Y(n)} ${X(i)} ${Y(n)}`:'').join('');
+  const lo=[...base].reverse();
+  s+=`<path data-t="${C[k]}: ${f(cat[k])} so far" d="M0 ${Y(up[0])}${cur(up)}L${X(26)} ${Y(lo[0])}${lo.map((n,j)=>j?`C${X(26-j+.5)} ${Y(lo[j-1])} ${X(26-j+.5)} ${Y(n)} ${X(26-j)} ${Y(n)}`:'').join('')}Z" fill="url(#g${k}${lab})" stroke="#140a10" stroke-width="2"/>`;base=up}
+ return `<svg viewBox="0 0 ${w} ${h}" width="100%"><defs>${K.map(k=>`<linearGradient id="g${k}${lab}" x1="0" x2="1"><stop offset="0" stop-color="${v(k)}" stop-opacity=".35"/><stop offset="1" stop-color="${v(k)}"/></linearGradient>`).join('')}</defs>${s}<line x1="0" x2="${w}" y1="${Y(BUD)}" y2="${Y(BUD)}" stroke="#f6ecd9" stroke-dasharray="3 6" opacity=".7"/><circle cx="${X(26)}" cy="${Y(tot)}" r="6" fill="#f6ecd9" stroke="#140a10" stroke-width="2"/>${lab?`<text x="40" y="${Y(BUD)+20}" fill="#c9bfae" font-size="14">Your limit, ${f(BUD)}</text><text x="${X(26)+16}" y="${Y(tot)-3}" fill="#f6ecd9" font-size="15" font-weight="600">${f(tot)} today</text>`+(()=>{let r=0;return K.map(k=>{const y=Y(r+cat[k]/2);r+=cat[k];return cat[k]>1200?`<text x="${X(26)+16}" y="${y+5}" fill="#c9bfae" font-size="13">${C[k]}</text>`:''}).join('')})():''}</svg>`}
+const B=`<div class="lap">${nav}<div class="gb"><div class="lead"><h2>Your weekends cost ${(we/wd).toFixed(1)} times your weekdays</h2><div><div class="sub">Left to spend</div><div class="num">${f(left)}</div><div class="sub">${f(per)} a day until the 31st</div></div></div>
+<div class="strata">${strata(1180,300,'L')}</div>
+<div class="cols"><div><h3>Today, ${f(day[25])}</h3>${rows}</div><div><h3>You’re ${f(pace)} under pace</h3><p>At this point in the month an even spender would be at ${f(tot+pace)}. You are at ${f(tot)}, so there is room for a dinner out.</p></div><div><h3>Eating out leads</h3><p>${f(cat.eat)} so far, which is ${Math.round(cat.eat/tot*100)}% of everything. Friday the 25th was the priciest meal day, at ${f(1120)}.</p></div></div></div></div>`
++phone(`<div style="margin-top:24px"><h3 style="font-size:35px;line-height:1.05;font-weight:400">${f(left)} left, and five days to go</h3><div class="sub" style="margin-top:8px">${f(per)} a day keeps you inside your limit</div></div><div style="margin:14px -20px 0">${strata(342,170,'')}</div>`);
+
+// C: one stone per day, coloured by its top category, sized by the amount
+const cuts={groc:[8,.4],shop:[6,0],eat:[4,0],trav:[8,0],bill:[3,0],fun:[5,0],est:[10,0]};
+function stone(i){const V=day[i];if(i>25)return '';if(!V)return `<svg viewBox="0 0 100 92"><circle cx="50" cy="51" r="8" fill="#f6ecd9"/><circle cx="47" cy="48" r="3" fill="#fff"/><circle cx="50" cy="51" r="13" fill="#f6ecd9" opacity=".15"/></svg>`;
+ const k=Object.entries(D[i]).sort((a,b)=>b[1]-a[1])[0][0],[n,o]=cuts[k],R=13+22*Math.sqrt(V/3100),p=(r,j)=>{const a=(j+o)/n*2*Math.PI;return (50+r*Math.sin(a)).toFixed(1)+','+(51-r*Math.cos(a)).toFixed(1)};
+ let s='';for(let j=0;j<n;j++){const l=.5+.5*Math.cos((j+o+.5)/n*2*Math.PI+.8);s+=`<polygon points="${p(R,j)} ${p(R,j+1)} ${p(R*.55,j+1)} ${p(R*.55,j)}" fill="${l>.5?'#fff':'#000'}" opacity="${(Math.abs(l-.5)*.95).toFixed(2)}"/>`}
+ const all=r=>Array.from({length:n},(_,j)=>p(r,j)).join(' ');
+ return `<svg viewBox="0 0 100 92"><circle cx="50" cy="51" r="${R+8}" fill="${v(k)}" opacity=".2"/><polygon points="${all(R)}" fill="${v(k)}"/>${s}<polygon points="${all(R*.55)}" fill="#fff" opacity=".2"/></svg>`}
+const cells=Array.from({length:31},(_,i)=>`<div class="cell${i==25?' today':''}" data-t="${i+1} December: ${i>25?'still to come':day[i]?f(day[i])+(D[i].est?', estimated':''):'nothing spent, a pearl'}"><u>${i+1}</u>${stone(i)}</div>`).join('');
+const key=k=>{const [n,o]=cuts[k];return `<svg width="20" height="20" viewBox="0 0 20 20" style="flex:none"><polygon points="${Array.from({length:n},(_,j)=>{const a=(j+o)/n*6.283;return (10+9*Math.sin(a)).toFixed(1)+','+(10-9*Math.cos(a)).toFixed(1)}).join(' ')}" fill="${v(k)}"/></svg>`};
+const CC=`<div class="lap">${nav}<div class="gc"><div><h2>December, one stone for every day</h2><div class="box">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="wd">${d}</div>`).join('')}<div></div>${cells}</div></div>
+<div class="side"><div class="glass"><div class="sub">Left to spend</div><div class="num" style="font-size:58px;line-height:1;font-weight:500">${f(left)}</div><div class="sub">${f(per)} a day until the 31st</div><div class="bar" style="--c:var(--trav);margin-top:12px"><i style="width:${tot/BUD*100}%"></i></div></div>
+<div class="glass"><h3>Today, ${f(day[25])}</h3>${rows}</div>
+<div class="glass"><h3>What the stones mean</h3>${K.map(k=>`<div style="display:flex;gap:10px;align-items:center;font-size:14px;margin-top:6px">${key(k)}<span>${C[k]}</span><span style="margin-left:auto">${f(cat[k])}</span></div>`).join('')}</div></div></div></div>`
++phone(`<div style="margin-top:22px"><div class="sub">Left to spend</div><div class="num" style="font-size:58px;line-height:1;font-weight:500">${f(left)}</div><div class="sub">${f(per)} a day until the 31st</div></div><div class="mini">${cells}</div>`);
+const why={a:'Your month is one cut gemstone. Each colour is a category, and the number in the middle is what you have left. The densest, most dashboard-like option.',b:'Each day opens with a new headline about your spending, like a magazine cover. Coloured layers build up toward your limit through the month.',c:'Every day you use the app adds a jewel. Bigger spending makes a bigger stone, a no-spend day earns a pearl, and by month end you have a full box.'};
+document.getElementById('main').innerHTML=[['a',A],['b',B],['c',CC]].map(([k,h])=>`<section class="look${k=='a'?' on':''}" id="${k}"><div class="stage">${h}</div><p class="why">${why[k]}</p></section>`).join('');
+const fit=()=>{const w=Math.min(innerWidth,document.documentElement.clientWidth)-2*Math.max(innerWidth*.03,16),wide=innerWidth>1000;document.querySelectorAll('.lap').forEach(e=>e.style.zoom=Math.min(1.15,wide?(w-28)/1545:w/1182));document.querySelectorAll('.ph').forEach(e=>e.style.zoom=wide?Math.min(1.15,(w-28)/1545):Math.min(1,w/362))};
+fit();addEventListener('resize',fit);
+const show=k=>{document.querySelectorAll('.look').forEach(e=>e.classList.toggle('on',e.id==k));document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.k==k))};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.k));
+const tip=document.getElementById('tip');
+addEventListener('pointermove',e=>{const t=e.target.closest?.('[data-t]');tip.style.display=t?'block':'none';if(t){tip.textContent=t.dataset.t;tip.style.left=Math.min(e.clientX+14,innerWidth-270)+'px';tip.style.top=e.clientY+16+'px'}});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# Private notes and local settings
+handoff.md
+.claude/
+node_modules/
+
+# Backups and exports of real expenses
+expense-backup-*.json
+*.csv
