@@ -1,6 +1,6 @@
 # All-in-One Expense Tracker
 
-**Web app (phone and laptop):** https://vinayakwork310104-hue.github.io/expense-tracker/
+**Web app (phone and laptop):** https://expense-tracker.vinayak-work310104.workers.dev
 
 **Or start it on this PC:** double-click `Start Expense Tracker.cmd`. It opens at http://localhost:4321. Keep the small black window open while you use it.
 

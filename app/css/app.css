@@ -63,6 +63,7 @@ header nav a:hover{color:var(--cream);background:#ffffff0f}header nav a[aria-cur
 .hero{font-size:clamp(38px,5vw,66px)}.hero.m{font-size:clamp(32px,3.9vw,50px)}.hero.s{font-size:clamp(25px,3vw,38px)}
 .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.trio .glass{padding:14px 16px;display:flex;flex-direction:column}.trio b{font-size:29px}
 .msg{display:flex;gap:14px;align-items:flex-start}.msg .li{width:26px;height:26px;margin-top:1px;color:#7fe0b4}.msg.warn .li{color:#ffcf70}.msg.bad .li{color:#ff9db0}.msg.warn{border-color:#ffcf7055}.msg.bad{border-color:#ff9db066}
+.moved{margin-bottom:18px}.moved a.btn{text-decoration:none}
 .nudge{display:flex;justify-content:space-between;align-items:center;width:100%}.nudge span{text-decoration:underline;text-underline-offset:4px;font-weight:600}
 .fav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .fav button{display:flex;flex-direction:column;align-items:center;text-align:center;font-size:14px;line-height:1.25;padding:10px 3px;border-radius:16px;background:#ffffff0f;border:1px solid #ffffff1a;transition:transform .15s,background .2s;overflow-wrap:anywhere}

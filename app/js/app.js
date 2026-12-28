@@ -1,7 +1,12 @@
 import * as St from './store.js'; import * as C from './calc.js'; import * as D from './dates.js'; import * as A from './art.js';
-import { parse, parseLoan, keyOf } from './parse.js'; import { guess, isSub } from './categories.js'; import { demoData } from './demo.js';
+import { parse, parseLoan, keyOf } from './parse.js'; import { guess, isSub } from './categories.js'; import { demoData } from './demo.js'; import { SYNC } from './config.js'; import { makeSync } from './sync.js';
 const { esc } = A, $ = (s, r = document) => r.querySelector(s), app = $('#app'), sheet = $('#sheet');
 let today = D.iso(new Date()), filter = { q: '', cat: '', pay: '' }, undo = null, toastT, rec = null, draft = null;
+// The tracker's own address. The old GitHub one shares its storage with other projects, so it points here. Add ?moved on localhost to see that notice.
+const HOME = 'https://expense-tracker.vinayak-work310104.workers.dev/', moved = location.hostname.endsWith('.github.io') || (location.hostname === 'localhost' && new URLSearchParams(location.search).has('moved'));
+// Syncing runs only at the tracker's own address, so old test entries at the old link or on localhost:4321 never reach the online copy. Port 4399 is for testing.
+const canSync = !!SYNC.url && (location.origin + '/' === HOME || (location.hostname === 'localhost' && location.port === '4399'));
+const Sync = canSync ? makeSync({ St, ...SYNC, onStatus: () => syncLook(), onData: () => refresh() }) : null;
 const PAY = { upi: 'UPI', cash: 'Cash', card: 'Card', bank: 'Bank transfer', '': 'Not sure' };
 const nf0 = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 }), nf2 = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const f = n => (n < 0 ? '−' : '') + '₹' + (Number.isInteger(n) ? nf0 : nf2).format(Math.abs(n)), fr = n => f(Math.round(n));
@@ -137,21 +142,36 @@ function vSettings() {
   return `<div class="step"><h1>Settings</h1></div><div class="cards two">
   ${card('Monthly limit', sub(C.budgetOf(St.S, D.ym(today)) === null ? 'No limit set for this month.' : `${f(C.budgetOf(St.S, D.ym(today)))} for ${D.monthName(D.ym(today))}.`) + '<button class="btn ghost sm" data-act="budget">Change it</button>')}
   ${card('Logging', `<label class="fld">When I don’t say how I paid<select data-set="pay">${Object.entries(PAY).filter(p => p[0]).map(p => opt(p[0], p[1], s.pay)).join('')}</select></label><label class="fld">Subscriptions are paid with<select data-set="subPay">${Object.entries(PAY).filter(p => p[0]).map(p => opt(p[0], p[1], s.subPay)).join('')}</select></label><label class="fld">Voice language<select data-set="voice">${opt('en-IN', 'Hindi and English mix', s.voice)}${opt('hi-IN', 'Mostly Hindi', s.voice)}</select></label>${sub('Voice uses your browser’s speech service, which sends the recording to its provider to turn it into text.')}`)}
-  ${card('Reminders', `<label class="chk"><input type="checkbox" data-set="remind" ${s.remind ? 'checked' : ''}>Remind me if I haven’t logged anything</label><label class="fld">Time<input type="time" data-set="remindAt" value="${esc(s.remindAt)}"></label>${sub(perm === 'denied' ? 'Notifications are blocked for this app in your browser. Allow them there first.' : 'For now this works only while the app is open. Reminders on your phone come with syncing.')}`)}
+  ${Sync && !St.demo ? card('Phone and laptop', Sync.on ? `${sub(`Signed in as ${esc(Sync.email)}.`)}<p class="sub" id="syncst" role="status">${esc(syncText())}</p><div class="inl"><button class="btn sm" data-act="sync">Sync now</button><button class="btn ghost sm" data-act="sign-out">Sign out</button></div>` : `${sub('Sign in on both to see the same expenses everywhere. You can still log without internet, and it catches up later.')}<button class="btn sm" data-act="sign-in">Sign in to sync</button>`) : ''}
+  ${card('Reminders', `<label class="chk"><input type="checkbox" data-set="remind" ${s.remind ? 'checked' : ''}>Remind me if I haven’t logged anything</label><label class="fld">Time<input type="time" data-set="remindAt" value="${esc(s.remindAt)}"></label>${sub(perm === 'denied' ? 'Notifications are blocked for this app in your browser. Allow them there first.' : 'For now this works only while the app is open. Reminders that arrive while it’s closed are planned for later.')}`)}
   ${card('Your categories', `<div class="tags">${C.live(St.S.cats).map(c => `<span style="--c:${esc(c.color)}">${esc(c.name)}<button data-act="cat-del" data-id="${esc(c.id)}" aria-label="Remove ${esc(c.name)}">${A.X}</button></span>`).join('') || '<span class="sub">You’re using the built-in ones.</span>'}</div><form data-form="cat" class="inl"><input name="name" maxlength="24" required placeholder="New category" aria-label="New category name"><input type="color" name="color" value="#5b8def" aria-label="Colour"><button class="btn sm">Add</button></form>`)}
-  ${card('Backup', sub(St.demo ? 'You’re looking at sample data, so there is nothing to back up.' : `Your expenses are saved only in this browser. Clearing its site data deletes them, so keep a backup. ${last ? `Last one: ${D.dShort(last)}.` : 'You haven’t made one yet.'}`) + (St.demo ? '' : '<div class="inl"><button class="btn sm" data-act="backup">Save a backup</button><button class="btn ghost sm" data-act="restore">Restore</button><button class="btn ghost sm" data-act="csv">Export for Excel</button></div><input type="file" id="file" accept=".json,application/json" hidden>'))}
+  ${card('Backup', sub(St.demo ? 'You’re looking at sample data, so there is nothing to back up.' : `${Sync?.on ? 'Your expenses are also saved online. A backup is an extra copy that you hold.' : 'Your expenses are saved only in this browser. Clearing its site data deletes them, so keep a backup.'} ${last ? `Last one: ${D.dShort(last)}.` : 'You haven’t made one yet.'}`) + (St.demo ? '' : '<div class="inl"><button class="btn sm" data-act="backup">Save a backup</button><button class="btn ghost sm" data-act="restore">Restore</button><button class="btn ghost sm" data-act="csv">Export for Excel</button></div><input type="file" id="file" accept=".json,application/json" hidden>'))}
   ${card('Sample data', St.demo ? sub('Your own expenses are untouched.') + '<button class="btn sm" data-act="demo-off">Go to my own tracker</button>' : sub('See the app full of made-up expenses. Your own stay separate.') + '<button class="btn ghost sm" data-act="demo-on">Look around with sample data</button>')}
   </div>`;
 }
 const VIEWS = { today: vToday, month: vMonth, year: vYear, expenses: vExpenses, repeat: vRepeat, lent: vLent, settings: vSettings }, TABS = [['today', 'Today'], ['month', 'Month'], ['year', 'Year'], ['expenses', 'Expenses'], ['repeat', 'Repeating'], ['lent', 'Lent']];
 let lastView = '', picked = '';
+const movedNote = () => `<section class="glass msg warn moved">${A.line('<path d="M4 12h15M13 6l6 6-6 6"/>')}<div><h2>The tracker has a new address</h2>${sub('Use the new one from now on. Anything saved here stays here.')}<div class="inl"><a class="btn sm" href="${HOME}">Open the new address</a></div></div></section>`;
 function render() {
   const { v, a } = route(), keepQ = $('#q')?.value || '', same = lastView === location.hash, y = scrollY; document.body.dataset.v = v;
   app.innerHTML = `<header><a class="brand" href="#today">All-in-One <span>Expense Tracker</span></a><nav aria-label="Main">${TABS.map(t => `<a href="#${t[0]}" ${v === t[0] ? 'aria-current="page"' : ''}>${t[1]}</a>`).join('')}</nav><form data-form="log" class="log"><input id="q" autocomplete="off" enterkeyhint="done" placeholder="Try “Apple 150 by cash”" aria-label="Add an expense"><button type="button" class="mic" data-act="mic" aria-label="Add by voice">${A.MIC}</button></form><a class="ib gear" href="#settings" aria-label="Settings" ${v === 'settings' ? 'aria-current="page"' : ''}>${A.GEAR}</a></header>
-  ${St.demo ? '<div class="demo">You’re looking at sample data.<button class="lnk" data-act="demo-off">Start my own</button></div>' : ''}<main class="${same ? '' : 'in'}">${VIEWS[v](a)}</main>
+  ${St.demo ? '<div class="demo">You’re looking at sample data.<button class="lnk" data-act="demo-off">Start my own</button></div>' : ''}${moved ? movedNote() : ''}${Sync?.status === 'expired' && !St.demo ? '<div class="demo">Syncing has stopped on this device.<button class="lnk" data-act="sign-in">Sign in again</button></div>' : ''}<main class="${same ? '' : 'in'}">${VIEWS[v](a)}</main>
   <nav class="dock" aria-label="Main">${TABS.slice(0, 2).map(t => `<a href="#${t[0]}" ${v === t[0] ? 'aria-current="page"' : ''}>${t[1]}</a>`).join('')}<button class="mic" data-act="mic" aria-label="Add by voice">${A.MIC}</button><a href="#year" ${v === 'year' ? 'aria-current="page"' : ''}>Year</a><button data-act="menu" ${['expenses', 'repeat', 'lent', 'settings'].includes(v) ? 'aria-current="page"' : ''}>More</button></nav>`;
   $('#q').value = keepQ; lastView = location.hash; scrollTo(0, same ? y : 0); document.title = v === 'today' ? 'All-in-One Expense Tracker' : `${{ month: 'Month', year: 'Year', expenses: 'Expenses', repeat: 'Repeating', lent: 'Lent and borrowed', settings: 'Settings' }[v]}, Expense Tracker`; $('#tip').style.display = 'none';
 }
+
+/* ---------- syncing ---------- */
+const syncText = () => ({ busy: 'Syncing…', offline: 'No internet right now. Your changes are saved here and will sync later.', expired: 'Sign in again to carry on syncing.', error: 'Syncing isn’t working right now. Your changes are saved here, and it will try again.', skipped: 'Synced, except for an entry the online copy didn’t accept. It’s still saved here.' }[Sync.status] || (Sync.last ? `Last synced ${new Date(Sync.last).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}.` : 'Not synced yet.'));
+function syncLook() { const t = $('#syncst'); if (t) t.textContent = syncText(); if (Sync.status === 'expired') refresh(); }
+/** Redraws after another device's changes arrive, without disturbing someone who is typing. */
+function refresh() {
+  const a = document.activeElement; if (a?.id === 'q') { const c = [a.selectionStart, a.selectionEnd]; render(); $('#q').focus(); $('#q').setSelectionRange(...c); return; }
+  if (app.contains(a) && a.matches('input,select')) { a.addEventListener('blur', () => setTimeout(refresh), { once: true }); return; } render();
+}
+const openSignIn = () => open('Sign in to sync', `<form data-form="signin">${sub('Use the email and password you made for the tracker. You only do this once on each device.')}<label class="fld">Email<input name="email" type="email" autocomplete="username" required></label><label class="fld">Password<input name="password" type="password" autocomplete="current-password" required></label><p class="err" role="alert"></p><button class="btn full">Sign in</button></form>`);
+let syncT; const syncSoon = () => { if (Sync?.on) { clearTimeout(syncT); syncT = setTimeout(() => Sync.run(), 1500); } };
+/** Waits for other devices' changes, but not for long, so the app never asks about days that were filled in elsewhere. */
+const caughtUp = () => Sync?.on && !St.demo ? Promise.race([Sync.run(), new Promise(r => setTimeout(r, 4000))]) : null;
 
 /* ---------- small helpers ---------- */
 function toast(msg, back) { undo = back || null; const t = $('#toast'); t.innerHTML = `<span>${esc(msg)}</span>${back ? '<button data-act="undo">Undo</button>' : ''}`; if (t.showPopover) { try { t.hidePopover(); } catch { /* not open */ } t.showPopover(); } requestAnimationFrame(() => { t.className = 'on'; }); clearTimeout(toastT); toastT = setTimeout(() => { t.className = ''; undo = null; }, back ? 8000 : 5000); }
@@ -224,7 +244,7 @@ function openRule(id) {
 function openBudget(first) {
   const m = D.ym(today), cur = C.budgetOf(St.S, m), prev = C.budgetOf(St.S, D.addMonths(m, -1)), u = C.usual(St.S, today), nm = D.monthName(m), late = (!St.S.meta.start || D.ym(St.S.meta.start) === m) && D.dayNo(St.S.meta.start || today) > 1, sug = [...new Set([prev, u && Math.ceil(u / 500) * 500].filter(Boolean))];
   St.S.meta.asked = today; try { St.save(); } catch { /* only a reminder flag */ }
-  open(first ? 'Welcome to your tracker' : cur === null ? `Set your limit for ${nm}` : `Your limit for ${nm}`, `<form data-form="budget">${sub(late ? `How much do you want to spend at most from ${D.dShort(St.S.meta.start || today)} to ${D.daysIn(m)} ${nm}? Include any bills and EMIs due in that time.` : 'The most you want to spend this month, including bills and EMIs. I’ll set those aside first.')}<label class="amt">₹<input name="amount" inputmode="decimal" value="${cur ?? prev ?? ''}" placeholder="20000" aria-label="Limit" required></label>${sug.length ? `<div class="inl">${sug.map(s => `<button type="button" class="btn ghost sm" data-act="sug" data-a="${s}">${f(s)}${s === prev ? ', same as last month' : ', your usual'}</button>`).join('')}</div>` : ''}<p class="err" role="alert"></p><button class="btn full">${first ? 'Start tracking' : 'Save limit'}</button>${first ? '<button type="button" class="btn ghost full" data-act="demo-on">Look around with sample data first</button>' : ''}</form>`); $('[name=amount]', sheet).select();
+  open(first ? 'Welcome to your tracker' : cur === null ? `Set your limit for ${nm}` : `Your limit for ${nm}`, `<form data-form="budget">${sub(late ? `How much do you want to spend at most from ${D.dShort(St.S.meta.start || today)} to ${D.daysIn(m)} ${nm}? Include any bills and EMIs due in that time.` : 'The most you want to spend this month, including bills and EMIs. I’ll set those aside first.')}<label class="amt">₹<input name="amount" inputmode="decimal" value="${cur ?? prev ?? ''}" placeholder="20000" aria-label="Limit" required></label>${sug.length ? `<div class="inl">${sug.map(s => `<button type="button" class="btn ghost sm" data-act="sug" data-a="${s}">${f(s)}${s === prev ? ', same as last month' : ', your usual'}</button>`).join('')}</div>` : ''}<p class="err" role="alert"></p><button class="btn full">${first ? 'Start tracking' : 'Save limit'}</button>${first ? '<button type="button" class="btn ghost full" data-act="demo-on">Look around with sample data first</button>' : ''}${first && Sync && !Sync.on ? '<button type="button" class="btn ghost full" data-act="sign-in">I already use it on another device</button>' : ''}</form>`); $('[name=amount]', sheet).select();
 }
 function openCatch() {
   const all = C.emptyDays(St.S, today), days = all.slice(-14); if (!days.length) return close();
@@ -235,7 +255,8 @@ function openCatch() {
 function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
 const backToCatch = () => { if (C.emptyDays(St.S, today).length) openCatch(); else close(); };
 const ACTS = {
-  close, mic: () => openLog(true), listen: () => rec ? rec.stop() : startVoice(), new: d => { stopVoice(); openEdit({ ...(d.d && { date: d.d }), ...(d.c && { cat: d.c }) }); }, 'new-rule': () => openEdit({}, true),
+  close, 'sign-in': () => openSignIn(), 'sign-out': async () => { await Sync.signOut(); render(); toast('Signed out. Your expenses are still on this device.'); }, sync: async () => { await Sync.run(); toast(syncText()); },
+  mic: () => openLog(true), listen: () => rec ? rec.stop() : startVoice(), new: d => { stopVoice(); openEdit({ ...(d.d && { date: d.d }), ...(d.c && { cat: d.c }) }); }, 'new-rule': () => openEdit({}, true),
   edit: d => { const e = St.S.expenses[d.id]; if (e && !e.del) openEdit(e); }, rule: d => openRule(d.id), budget: () => openBudget(), catch: openCatch,
   undo: () => { const u = undo; if (u) { try { u(); toast('Undone'); } catch { toast('That couldn’t be undone.'); } render(); } },
   del: d => { const e = St.S.expenses[d.id]; close(); act(() => St.drop('expenses', d.id), `${e.name} deleted`); },
@@ -255,11 +276,12 @@ const ACTS = {
   backup: () => { download(`expense-backup-${today}.json`, St.exportJson(), 'application/json'); act(() => { St.S.meta.backupAt = today; }); toast('Backup saved to your downloads'); }, restore: () => $('#file').click(),
   csv: () => download(`expenses-${today}.csv`, St.csv(id => catOf(id).name), 'text/csv'),
   'demo-on': () => { close(); dropUndo(); St.setDemo(true); if (!C.live(St.S.expenses).length || St.S.meta.lastOpen !== today) { Object.assign(St.S, demoData(today)); St.save(); } history.replaceState(null, '', '#today'); render(); },
-  'demo-off': () => { dropUndo(); St.setDemo(false); St.clearDemo(); history.replaceState(null, '', '#today'); render(); hello(); },
+  'demo-off': () => { dropUndo(); St.setDemo(false); St.clearDemo(); history.replaceState(null, '', '#today'); render(); hello(); syncSoon(); },
 };
 const fail = (form, msg) => { $('.err', form).textContent = msg; return false; }, val = (form, n) => (form.elements[n]?.value ?? '').trim();
 const count = s => { if (!s) return null; const n = Number(s); return Number.isInteger(n) && n >= 1 && n <= 600 ? n : NaN; };
 const FORMS = {
+  signin: async form => { const b = $('.btn', form); if (b.disabled) return; b.disabled = true; b.textContent = 'Signing in…'; try { await Sync.signIn(val(form, 'email'), form.elements.password.value); close(); render(); toast(Sync.status === 'ok' ? 'This device is now in sync' : syncText()); hello(); } catch (e) { fail(form, e.message); b.disabled = false; b.textContent = 'Sign in'; } },
   log: form => { const i = $('#q'), t = i.value.trim(); if (!t) return i.focus(); i.value = ''; if (!handle(t)) return; }, log2: () => { stopVoice(); const t = $('#q2').value.trim(); if (t) handle(t); else $('#q2').focus(); },
   review: form => { const out = draft.map((i, n) => ({ ...i, name: val(form, 'name' + n), amount: amt(val(form, 'amount' + n)), cat: form.elements['cat' + n].value, pay: form.elements['pay' + n]?.value ?? i.pay })); if (out.some(i => !i.amount)) return fail(form, 'Enter an amount above zero.'); if (out.some(i => !i.name)) return fail(form, 'Give it a name.'); close(); act(() => out.forEach(i => { add(i); learn(i.name, i.cat); }), out.length === 1 ? `${out[0].name}, ${f(out[0].amount)} added to ${catOf(out[0].cat).name}` : `${out.length} expenses added, ${f(C.total(out))}`); },
   edit: form => {
@@ -294,7 +316,7 @@ document.addEventListener('input', e => {
 document.addEventListener('change', async e => {
   const t = e.target, k = { fm: 'm', fc: 'cat', fp: 'pay' }[t.id]; if (k) { filter[k] = t.value; shown = 150; $('#res').innerHTML = results(); return; }
   if (t.id === 'file' && t.files[0]) { const txt = await t.files[0].text(); try { const n = St.importJson(txt); render(); toast(n ? `Restored ${plural(n, 'record')}` : 'Everything in that backup is already here'); } catch (x) { toast(x.message); } t.value = ''; return; }
-  if (t.dataset.set) { let v = t.type === 'checkbox' ? t.checked : t.value; if (t.dataset.set === 'remind' && v) { if (!('Notification' in window) || await Notification.requestPermission() !== 'granted') { v = false; toast('Notifications weren’t allowed, so reminders stay off.'); } } if (t.dataset.set === 'remindAt' && !v) return; act(() => { St.S.meta[t.dataset.set] = v; }); }
+  if (t.dataset.set) { let v = t.type === 'checkbox' ? t.checked : t.value; if (t.dataset.set === 'remind' && v) { if (!('Notification' in window) || await Notification.requestPermission() !== 'granted') { v = false; toast('Notifications weren’t allowed, so reminders stay off.'); } } if (t.dataset.set === 'remindAt' && !v) return; act(() => { if (['pay', 'subPay'].includes(t.dataset.set)) St.pref(t.dataset.set, v); else St.S.meta[t.dataset.set] = v; }); }
 });
 // The browser reports a close a moment later, when another form may already be open.
 sheet.addEventListener('close', () => { if (!sheet.open) { stopVoice(); draft = null; } });
@@ -307,16 +329,17 @@ function hello() {
   const m = St.S.meta, first = !m.start, away = m.lastOpen && D.diffDays(m.lastOpen, today) > 1; let n = [];
   try { n = St.settle(today); m.lastOpen = today; St.save(); } catch { toast('This browser won’t let the app save. Check its storage or private mode.'); }
   if (n.length) { render(); toast(n.length === 1 ? `${n[0].name}, ${f(n[0].amount)} was added automatically` : `${n.length} repeating payments were added automatically`); }
-  if (sheet.open) return; if (first) openBudget(true); else if (away && C.emptyDays(St.S, today).length) openCatch(); else if (C.budgetOf(St.S, D.ym(today)) === null && m.asked !== today) openBudget();
+  if (sheet.open || moved) return; if (first) openBudget(true); else if (away && C.emptyDays(St.S, today).length) openCatch(); else if (C.budgetOf(St.S, D.ym(today)) === null && m.asked !== today) openBudget();
 }
 async function tick() {
-  const n = D.iso(new Date()); if (n !== today) { today = n; if (St.changedElsewhere()) St.load(); render(); hello(); }
+  const n = D.iso(new Date()); if (n !== today) { today = n; if (St.changedElsewhere()) St.load(); render(); await caughtUp(); hello(); }
   const m = St.S.meta, now = new Date().toTimeString().slice(0, 5); if (St.demo || !m.remind || !('Notification' in window) || Notification.permission !== 'granted') return;
   const say = async (flag, title, body) => { if (m[flag] === today) return; m[flag] = today; St.save(); const r = await navigator.serviceWorker?.getRegistration(); if (r) r.showNotification(title, { body, icon: 'icon-192.png', tag: flag }); else new Notification(title, { body }); };
   if (D.dayNo(today) === 1 && C.budgetOf(St.S, D.ym(today)) === null) await say('saidLimit', 'It’s the first of the month', 'Set your monthly limit.');
   if (now >= m.remindAt && !C.live(St.S.expenses).some(e => e.date === today && !e.ruleId) && St.S.marks[today]?.k !== 'zero') await say('saidLog', 'Spent anything today?', 'It takes a few seconds to log.');
 }
-St.load(); render(); hello(); if (St.broken) toast('Your saved data couldn’t be read. A copy was kept, and you can restore a backup in Settings.');
+St.load(); render(); if (Sync) St.hooks.saved = syncSoon; if (Sync?.on && !St.demo) caughtUp().then(hello); else hello(); if (St.broken) toast('Your saved data couldn’t be read. A copy was kept, and you can restore a backup in Settings.');
 if (new URLSearchParams(location.search).has('mic')) openLog(true);
-setInterval(tick, 20000); document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+setInterval(tick, 20000); document.addEventListener('visibilitychange', () => { if (!document.hidden) { tick(); syncSoon(); } });
+if (Sync) { addEventListener('online', syncSoon); setInterval(() => { if (!document.hidden) Sync.run(); }, 60000); }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
