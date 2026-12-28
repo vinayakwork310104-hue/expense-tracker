@@ -1,0 +1,6 @@
+// Tells Cloudflare to put the app folder online as it is.
+{
+  "name": "expense-tracker",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./app" }
+}
