@@ -1,5 +1,5 @@
 // Newest version when online, last saved version when offline.
-const N = 'aet-6', SHELL = ['./', 'css/app.css', 'icon.svg', 'manifest.webmanifest', ...['app', 'store', 'calc', 'parse', 'categories', 'hindi', 'dates', 'art', 'demo', 'sync', 'config'].map(f => `js/${f}.js`)];
+const N = 'aet-7', SHELL = ['./', 'css/app.css', 'icon.svg', 'manifest.webmanifest', ...['app', 'store', 'calc', 'parse', 'categories', 'hindi', 'dates', 'art', 'demo', 'sync', 'config'].map(f => `js/${f}.js`)];
 addEventListener('install', e => e.waitUntil(caches.open(N).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => skipWaiting())));
 addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== N).map(x => caches.delete(x)))).then(() => clients.claim())));
 const keep = (q, r) => { if (r.ok || r.type === 'opaque') { const c = r.clone(); caches.open(N).then(x => x.put(q, c)); } return r; };

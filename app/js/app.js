@@ -116,10 +116,17 @@ function vYear(a) {
 }
 const found = () => { const q = filter.q.trim().toLowerCase(); return C.live(St.S.expenses).filter(e => (!filter.m || e.date.startsWith(filter.m)) && (!filter.cat || catOf(e.cat).id === filter.cat) && (!filter.pay || e.pay === filter.pay) && (!q || e.name.toLowerCase().includes(q) || String(e.amount).includes(q) || (e.note || '').toLowerCase().includes(q) || (e.backWho || '').toLowerCase().includes(q))).sort(C.byDate); };
 let shown = 150;
-function results() { const l = found(); if (!l.length) return `<div class="empty glass"><h2>Nothing found</h2>${sub('Try another word, or clear the filters.')}</div>`; let d = '', out = `<p class="sub">${plural(l.length, 'expense')}, ${f(C.total(l))} in all</p><div class="glass">`; const day = {}; l.forEach(e => { day[e.date] = C.r2((day[e.date] || 0) + C.cost(e)); }); for (const e of l.slice(0, shown)) { if (e.date !== d) { d = e.date; out += `<h2 class="dh">${D.dLong(d)} ${d.slice(0, 4)}<span>${f(day[d])}</span></h2>`; } out += exRow(e); } return out + '</div>' + (l.length > shown ? '<button class="btn ghost" data-act="more">Show more</button>' : ''); }
+/** Expenses ticked on the Expenses page, to mark several as paid back together. Null when not selecting. Ones already paid back can't be ticked. */
+let sel = null;
+const ticked = () => sel ? [...sel].map(id => St.S.expenses[id]).filter(e => e && !e.del && !e.backGot) : [];
+const toCome = l => C.r2(l.reduce((a, e) => a + (e.backWho ? e.backAmt : e.amount), 0));
+const pickRow = e => { const c = catOf(e.cat), on = sel.has(e.id); return `<button class="row pick" role="checkbox" aria-checked="${!!on && !e.backGot}" data-act="pick" data-id="${esc(e.id)}" ${e.backGot ? 'disabled' : ''}><i class="tick"></i>${A.icon(c)}<span class="grow">${esc(e.name)}<small>${esc(c.name)}${e.backWho ? `<span class="bk${e.backGot ? ' got' : ''}">${backNote(e)}</span>` : ''}</small></span><b>${f(e.amount)}</b></button>`; };
+function selBar() { const l = ticked(), all = found().filter(e => !e.backGot), full = all.length > 0 && all.every(e => sel.has(e.id)); return `<button class="ib" data-act="pick-off" aria-label="Stop selecting">${A.X}</button><span class="grow" role="status">${l.length ? `${l.length} selected, ${f(toCome(l))}` : 'Tap the ones someone paid for'}</span><button class="btn ghost sm" data-act="pick-all" ${all.length ? '' : 'disabled'}>${full ? 'Clear all' : 'Select all'}</button><button class="btn sm" data-act="paid-back" ${l.length ? '' : 'disabled'}>Paid back</button>`; }
+const showBar = () => { const b = $('#selbar'); if (b) b.innerHTML = selBar(); };
+function results() { const l = found(); if (!l.length) return `<div class="empty glass"><h2>Nothing found</h2>${sub('Try another word, or clear the filters.')}</div>`; let d = '', out = `<p class="sub">${plural(l.length, 'expense')}, ${f(C.total(l))} in all</p><div class="glass">`; const day = {}; l.forEach(e => { day[e.date] = C.r2((day[e.date] || 0) + C.cost(e)); }); for (const e of l.slice(0, shown)) { if (e.date !== d) { d = e.date; out += `<h2 class="dh">${D.dLong(d)} ${d.slice(0, 4)}<span>${f(day[d])}</span></h2>`; } out += sel ? pickRow(e) : exRow(e); } return out + '</div>' + (l.length > shown ? '<button class="btn ghost" data-act="more">Show more</button>' : ''); }
 function vExpenses() {
   const ms = [...new Set(C.live(St.S.expenses).map(e => D.ym(e.date)))].sort().reverse(), o = (v, t, s) => `<option value="${esc(v)}" ${v === (s || '') ? 'selected' : ''}>${esc(t)}</option>`; if (filter.m && filter.m.length === 7 && !ms.includes(filter.m)) ms.unshift(filter.m);
-  return `<div class="step"><h1>All expenses</h1><button class="btn" data-act="new">Add an expense</button></div><div class="filters"><input id="fq" type="search" placeholder="Search names or amounts" aria-label="Search" value="${esc(filter.q)}"><select id="fm" aria-label="Month">${o('', 'All months', filter.m)}${filter.m?.length === 4 ? o(filter.m, 'All of ' + filter.m, filter.m) : ''}${ms.map(m => o(m, `${D.monthName(m)} ${m.slice(0, 4)}`, filter.m)).join('')}</select><select id="fc" aria-label="Category">${o('', 'All categories', filter.cat)}${list().map(c => o(c.id, c.name, filter.cat)).join('')}</select><select id="fp" aria-label="Paid with">${o('', 'Any payment', filter.pay)}${Object.entries(PAY).filter(p => p[0]).map(p => o(p[0], p[1], filter.pay)).join('')}</select></div><div id="res">${results()}</div>`;
+  return `<div class="step"><h1>All expenses</h1>${sel ? '<button class="btn ghost" data-act="pick-off">Cancel</button>' : `${C.live(St.S.expenses).length ? '<button class="btn ghost" data-act="pick-on">Select</button>' : ''}<button class="btn" data-act="new">Add an expense</button>`}</div><div class="filters"><input id="fq" type="search" placeholder="Search names or amounts" aria-label="Search" value="${esc(filter.q)}"><select id="fm" aria-label="Month">${o('', 'All months', filter.m)}${filter.m?.length === 4 ? o(filter.m, 'All of ' + filter.m, filter.m) : ''}${ms.map(m => o(m, `${D.monthName(m)} ${m.slice(0, 4)}`, filter.m)).join('')}</select><select id="fc" aria-label="Category">${o('', 'All categories', filter.cat)}${list().map(c => o(c.id, c.name, filter.cat)).join('')}</select><select id="fp" aria-label="Paid with">${o('', 'Any payment', filter.pay)}${Object.entries(PAY).filter(p => p[0]).map(p => o(p[0], p[1], filter.pay)).join('')}</select></div><div id="res">${results()}</div>${sel ? `<div id="selbar" class="selbar">${selBar()}</div>` : ''}`;
 }
 const EVERY = { 1: 'Every month', 3: 'Every 3 months', 12: 'Every year' };
 function vRepeat() {
@@ -230,9 +237,15 @@ function openEdit(e = {}, ruleOnly = false) {
   if (isNew && !x.amount) $('[name=amount]', sheet).focus();
 }
 /** "Someone is paying me back", inside the expense form. */
+const backWhoField = who => { const names = [...new Map(['Mom', 'Dad', ...C.live(St.S.expenses).map(e => e.backWho).filter(Boolean)].map(n => [n.toLowerCase(), n])).values()].slice(0, 6); return `<label class="fld">Who?<input name="backWho" value="${esc(who)}" maxlength="40" autocomplete="off" placeholder="Mom"></label><div class="inl">${names.map(n => `<button type="button" class="btn ghost sm" data-act="back-who" data-w="${esc(n)}">${esc(n)}</button>`).join('')}</div>`; };
+const backState = got => `<div class="chips" role="radiogroup" aria-label="Have you got the money?"><label><input type="radio" name="backGot" value="" ${got ? '' : 'checked'}><span>Still waiting</span></label><label><input type="radio" name="backGot" value="1" ${got ? 'checked' : ''}><span>Got it</span></label></div>`;
 function backFields(x) {
-  const on = !!(x.backWho || x.backOn), names = [...new Map(['Mom', 'Dad', ...C.live(St.S.expenses).map(e => e.backWho).filter(Boolean)].map(n => [n.toLowerCase(), n])).values()].slice(0, 6);
-  return `<div id="backbox" ${x.every ? 'hidden' : ''}><label class="chk"><input type="checkbox" name="back" ${on ? 'checked' : ''}>Someone is paying me back</label><div id="backin" ${on ? '' : 'hidden'}><label class="fld">Who?<input name="backWho" value="${esc(x.backWho || '')}" maxlength="40" autocomplete="off" placeholder="Mom"></label><div class="inl">${names.map(n => `<button type="button" class="btn ghost sm" data-act="back-who" data-w="${esc(n)}">${esc(n)}</button>`).join('')}</div><label class="fld">How much?<input name="backAmt" inputmode="decimal" value="${x.backAmt && x.backAmt !== x.amount ? x.backAmt : ''}" placeholder="All of it"></label><div class="chips" role="radiogroup" aria-label="Have you got the money?"><label><input type="radio" name="backGot" value="" ${x.backGot ? '' : 'checked'}><span>Still waiting</span></label><label><input type="radio" name="backGot" value="1" ${x.backGot ? 'checked' : ''}><span>Got it</span></label></div>${sub('It counts as your spending until you get the money.')}</div></div>`;
+  const on = !!(x.backWho || x.backOn), part = x.id && x.backAmt && x.backAmt !== x.amount;
+  return `<div id="backbox" ${x.every ? 'hidden' : ''}><label class="chk"><input type="checkbox" name="back" ${on ? 'checked' : ''}>Someone is paying me back</label><div id="backin" ${on ? '' : 'hidden'}>${backWhoField(x.backWho || '')}${part ? `<label class="fld">How much?<input name="backAmt" inputmode="decimal" value="${x.backAmt}" placeholder="All of it"></label>` : ''}${backState(x.backGot)}${sub('It counts as your spending until you get the money.')}</div></div>`;
+}
+function openPaidBack() {
+  const l = ticked(); if (!l.length) return; const fresh = l.filter(e => !e.backWho), old = l.length - fresh.length;
+  open('Paid back', `<form data-form="paidback"><p class="num mid">${f(toCome(l))}</p>${sub(`${plural(l.length, 'expense')}: ${esc(l.slice(0, 4).map(e => e.name).join(', '))}${l.length > 4 ? ` and ${l.length - 4} more` : ''}.`)}${fresh.length ? backWhoField('') : ''}${backState(true)}${old && fresh.length ? sub(`${old} of these ${old === 1 ? 'is' : 'are'} already waiting for someone, and ${old === 1 ? 'keeps' : 'keep'} that name.`) : ''}<p class="err" role="alert"></p><button class="btn full">Save</button></form>`);
 }
 function openOwed(who) { const l = C.waiting(St.S).filter(e => !who || e.backWho.toLowerCase() === who.toLowerCase()); if (!l.length) return close(); open(who ? `${esc(who)} still has to pay you` : 'To get back', `<div data-owed="${esc(who || '')}"><p class="num mid">${f(C.owedBack(l))}</p>${l.map(backRow).join('')}</div>`); }
 const KIND = { lent: 'I lent money', back: 'They paid me back', took: 'I borrowed money', paid: 'I paid it back' };
@@ -276,6 +289,9 @@ const ACTS = {
   mic: () => openLog(true), listen: () => rec ? rec.stop() : startVoice(), new: d => { stopVoice(); openEdit({ ...(d.d && { date: d.d }), ...(d.c && { cat: d.c }) }); }, 'new-rule': () => openEdit({}, true),
   edit: d => { const e = St.S.expenses[d.id]; if (e && !e.del) openEdit(e); }, rule: d => openRule(d.id), budget: () => openBudget(), catch: openCatch,
   undo: () => { const u = undo; if (u) { try { u(); toast('Undone'); } catch { toast('That couldn’t be undone.'); } render(); } },
+  'pick-on': () => { sel = new Set(); render(); }, 'pick-off': () => { sel = null; render(); }, 'paid-back': () => openPaidBack(),
+  pick: d => { const on = !sel.delete(d.id); if (on) sel.add(d.id); $(`.pick[data-id="${CSS.escape(d.id)}"]`)?.setAttribute('aria-checked', on); showBar(); },
+  'pick-all': () => { const all = found().filter(e => !e.backGot), full = all.every(e => sel.has(e.id)); all.forEach(e => full ? sel.delete(e.id) : sel.add(e.id)); $('#res').innerHTML = results(); showBar(); },
   owed: () => openOwed(), 'back-who': d => { $('[name=backWho]', sheet).value = d.w; },
   got: d => { const e = St.S.expenses[d.id], o = $('[data-owed]', sheet), again = sheet.open && o; if (!e || e.del) return; act(() => St.put('expenses', d.id, { backGot: today }), `Got ${f(e.backAmt)} from ${e.backWho}. It’s off your spending.`); if (again) openOwed(o.dataset.owed); },
   del: d => { const e = St.S.expenses[d.id]; close(); act(() => St.drop('expenses', d.id), `${e.name} deleted`); },
@@ -289,7 +305,7 @@ const ACTS = {
   'loan-draft': () => { const i = draft?.[0]; if (i) openLoan({ who: i.name, amount: i.amount, date: i.date }); }, 'loan-edit': d => { const e = St.S.loans[d.id]; if (e && !e.del) openLoan(e); },
   'loan-del': d => { close(); act(() => St.drop('loans', d.id), 'Entry deleted'); }, who: d => { $('[name=who]', sheet).value = d.w; owing(); },
   day: d => { if (d.id > today) return; const l = C.live(St.S.expenses).filter(e => e.date === d.id).sort(C.byDate); open(D.dLong(d.id), `${l.length ? `<p class="num mid">${f(C.total(l))}</p>${l.map(e => exRow(e)).join('')}` : sub(St.S.marks[d.id]?.k === 'zero' ? 'A no-spend day.' : 'Nothing logged.')}<button class="btn full" data-act="new" data-d="${d.id}">Add an expense for this day</button>`); },
-  'open-month': d => { if (d.id <= D.ym(today)) go('month/' + d.id); }, 'pick-month': d => { picked = d.id; render(); }, 'open-year': d => go('year/' + d.id), more: () => { shown += 300; $('#res').innerHTML = results(); },
+  'open-month': d => { if (d.id <= D.ym(today)) go('month/' + d.id); }, 'pick-month': d => { picked = d.id; render(); }, 'open-year': d => go('year/' + d.id), more: () => { shown += 300; $('#res').innerHTML = results(); if (sel) showBar(); },
   menu: () => open('More', `<div class="menu"><a href="#expenses">All expenses</a><a href="#repeat">Repeating payments</a><a href="#lent">Lent and borrowed</a><a href="#settings">Settings and backup</a></div>`), sug: d => { $('[name=amount]', sheet).value = d.a; },
   'cat-del': d => { const used = C.live(St.S.expenses).some(e => e.cat === d.id) || C.live(St.S.rules).some(r => r.cat === d.id); if (used) toast('Some expenses still use this category. Move them first.'); else act(() => St.drop('cats', d.id), 'Category removed'); },
   backup: () => { download(`expense-backup-${today}.json`, St.exportJson(), 'application/json'); act(() => { St.S.meta.backupAt = today; }); toast('Backup saved to your downloads'); }, restore: () => $('#file').click(),
@@ -311,6 +327,11 @@ const FORMS = {
     close();
     act(() => { learn(name, cat); if (every) { if (d.id) St.drop('expenses', d.id); const id = St.uid(); St.put('rules', id, { name, amount: a, cat, pay, start: date, every, times }); started(date < today ? date : today); } else if (d.id) { St.put('expenses', d.id, { name, amount: a, cat, pay, date, note, est: d.est && cat === 'est' ? true : undefined, ...back }); started(date); } else add({ name, amount: a, cat, pay, date, note, ...back }); }, every ? `${name} will repeat${times ? ` for ${plural(times, 'payment')}` : ''}` : d.id ? 'Changes saved' : `${name}, ${f(a)} added`);
   },
+  paidback: form => {
+    const l = ticked(), got = !!form.elements.backGot.value, fresh = l.filter(e => !e.backWho), who = fresh.length ? person(val(form, 'backWho')) : ''; if (!l.length) { sel = null; close(); return render(); }
+    if (fresh.length && !who) return fail(form, 'Say who is paying you back.'); close(); const was = sel; sel = null;
+    if (!act(() => l.forEach(e => { if (!e.backWho) St.put('expenses', e.id, { backWho: who, backAmt: e.amount, backGot: got ? today : undefined }); else if (got) St.put('expenses', e.id, { backGot: today }); }), got ? `${plural(l.length, 'expense')} paid back. ${l.length === 1 ? 'It’s' : 'They’re'} off your spending.` : `${plural(l.length, 'expense')} waiting to be paid back`)) { sel = was; render(); }
+  },
   loan: form => {
     const a = amt(val(form, 'amount')), kind = form.elements.kind.value, typed = val(form, 'who').replace(/\s+/g, ' '), date = val(form, 'date'), id = form.dataset.id, b = typed && balance(kind, typed, id), who = b ? b.who : typed, side = C.sideOf(kind);
     if (!a) return fail(form, 'Enter an amount above zero.'); if (!who) return fail(form, 'Say who it was.'); if (!D.isDate(date) || date > today) return fail(form, 'Pick today or an earlier date.');
@@ -327,7 +348,7 @@ const FORMS = {
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) { ACTS[b.dataset.act]?.(b.dataset); return; } if (e.target === sheet) { const r = sheet.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close(); } if (e.target.closest('.menu a')) close(); });
 document.addEventListener('submit', e => { const k = e.target.dataset.form; if (k) { e.preventDefault(); FORMS[k](e.target); } });
 document.addEventListener('input', e => {
-  const t = e.target; if (t.id === 'fq') { filter.q = t.value; shown = 150; $('#res').innerHTML = results(); }
+  const t = e.target; if (t.id === 'fq') { filter.q = t.value; shown = 150; $('#res').innerHTML = results(); if (sel) showBar(); }
   if (t.closest('form[data-form=loan]') && ['who', 'kind'].includes(t.name)) owing();
   const form = t.closest('form[data-form=edit]'); if (!form) return;
   if (t.name === 'pay') draft.payTouched = true; if (t.name === 'name' && !draft.payTouched) { const p = payFor(t.value); form.querySelectorAll('[name=pay]').forEach(r => { r.checked = r.value === p; }); }
@@ -335,14 +356,19 @@ document.addEventListener('input', e => {
   if (t.name === 'name' && !draft.touched) { const g = guess(keyOf(t.value), St.S.learned); form.querySelectorAll('[name=cat]').forEach(r => { r.checked = g.cat !== 'other' && r.value === g.cat; }); }
 });
 document.addEventListener('change', async e => {
-  const t = e.target, k = { fm: 'm', fc: 'cat', fp: 'pay' }[t.id]; if (k) { filter[k] = t.value; shown = 150; $('#res').innerHTML = results(); return; }
+  const t = e.target, k = { fm: 'm', fc: 'cat', fp: 'pay' }[t.id]; if (k) { filter[k] = t.value; shown = 150; $('#res').innerHTML = results(); if (sel) showBar(); return; }
   if (t.id === 'file' && t.files[0]) { const txt = await t.files[0].text(); try { const n = St.importJson(txt); render(); toast(n ? `Restored ${plural(n, 'record')}` : 'Everything in that backup is already here'); } catch (x) { toast(x.message); } t.value = ''; return; }
   if (t.dataset.set) { let v = t.type === 'checkbox' ? t.checked : t.value; if (t.dataset.set === 'remind' && v) { if (!('Notification' in window) || await Notification.requestPermission() !== 'granted') { v = false; toast('Notifications weren’t allowed, so reminders stay off.'); } } if (t.dataset.set === 'remindAt' && !v) return; act(() => { if (['pay', 'subPay'].includes(t.dataset.set)) St.pref(t.dataset.set, v); else St.S.meta[t.dataset.set] = v; }); }
 });
 // The browser reports a close a moment later, when another form may already be open.
 sheet.addEventListener('close', () => { if (!sheet.open) { stopVoice(); draft = null; } });
 const tip = $('#tip'); document.addEventListener('pointermove', e => { const t = e.pointerType === 'mouse' && e.target.closest?.('[data-t]'); tip.style.display = t ? 'block' : 'none'; if (t) { tip.textContent = t.dataset.t; tip.style.left = Math.max(8, Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8)) + 'px'; tip.style.top = Math.min(e.clientY + 18, innerHeight - 50) + 'px'; } });
-addEventListener('hashchange', () => { close(); render(); });
+addEventListener('hashchange', () => { close(); sel = null; render(); });
+// Press and hold an expense on the Expenses page to start selecting.
+let hold, held = false; const stopHold = () => clearTimeout(hold);
+document.addEventListener('pointerdown', e => { held = false; stopHold(); const b = e.button === 0 && !sel && e.target.closest?.('#res [data-act=edit]'); if (!b) return; const x = e.clientX, y = e.clientY; hold = setTimeout(() => { held = true; sel = new Set(St.S.expenses[b.dataset.id]?.backGot ? [] : [b.dataset.id]); navigator.vibrate?.(15); render(); }, 500); const move = m => { if (Math.hypot(m.clientX - x, m.clientY - y) > 10) stopHold(); }; document.addEventListener('pointermove', move); for (const k of ['pointerup', 'pointercancel']) document.addEventListener(k, () => { stopHold(); document.removeEventListener('pointermove', move); }, { once: true }); });
+document.addEventListener('click', e => { if (held) { held = false; e.preventDefault(); e.stopPropagation(); } }, true);
+document.addEventListener('contextmenu', e => { if (e.target.closest?.('#res .row') && (sel || held)) e.preventDefault(); });
 addEventListener('storage', () => { if (St.changedElsewhere()) { St.load(); render(); } });
 
 /* ---------- start, new day, reminders ---------- */
