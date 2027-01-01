@@ -1,5 +1,5 @@
 // The cut gem, the necklace and the small charts. All plain SVG strings.
-import { live } from './calc.js';
+import { live, cost } from './calc.js';
 import { CATS } from './categories.js';
 export const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const n1 = n => n.toFixed(1), poly = (p, c, o = 1) => `<polygon points="${p.map(q => q.map(n1).join()).join(' ')}" fill="${c}" opacity="${(+o).toFixed(2)}"/>`;
@@ -51,7 +51,7 @@ export function neckMonth(days, slices, sm, tip, fmt, catOf) {
   const drops = order.map((k, i) => { const q = (i + .5) / n * .9 + .05, [X, y0] = c(flat(q)), R = Math.max(sm ? 7 : 13, M * Math.sqrt(sz(k) / m)), y = y0 + (sm ? 26 : 36) + R; low = Math.max(low, y + R + (sm ? 10 : 54));
     return `<g class="hang${mood(k)}" style="--i:${i * 4};--o:${n1(X)}px ${n1(y0)}px" ${tap(k)} data-t="${esc(tip.cat(k))}">${link(X, y0, y - R)}${stone(X, y, R, k)}</g>` + (sm ? '' : `<text x="${n1(X)}" y="${n1(y + R + 24)}" text-anchor="middle" font-size="15">${esc(k.short)}</text><text x="${n1(X)}" y="${n1(y + R + 45)}" text-anchor="middle" font-size="17" font-weight="600">${esc(fmt(k.amount))}</text>`); }).join('');
   const beads = days.map((d, i) => { const [x, y] = c(flat((i + .5) / days.length)); let g;
-    if (d.state === 'spent') { const by = {}; d.list.forEach(e => { by[e.cat] = (by[e.cat] || 0) + e.amount; }); const top = Object.entries(by).sort((a, b) => b[1] - a[1])[0][0]; g = stone(x, y, (sm ? 2.5 : 6) + (sm ? 5.5 : 13) * Math.sqrt(d.total / dm), catOf(top)); }
+    if (d.state === 'spent') { const by = {}; d.list.forEach(e => { by[e.cat] = (by[e.cat] || 0) + cost(e); }); const top = Object.entries(by).sort((a, b) => b[1] - a[1])[0][0]; g = stone(x, y, (sm ? 2.5 : 6) + (sm ? 5.5 : 13) * Math.sqrt(d.total / dm), catOf(top)); }
     else g = d.state === 'zero' ? pearl(x, y, sm ? 4 : 8) : bead(x, y, sm ? 2.5 : 5);
     return `<g data-act="day" data-id="${d.date}" data-t="${esc(tip.day(d))}"><circle cx="${n1(x)}" cy="${n1(y)}" r="${sm ? 7 : 18}" fill="transparent"/>${g}</g>`; }).join('');
   return `<svg viewBox="0 0 ${w} ${Math.ceil(low)}" class="neck" role="img" aria-label="Necklace of this month's spending">${chain(c)}${drops}${beads}</svg>`;

@@ -1,7 +1,9 @@
 // Every figure on screen comes from here. No drawing and no storage, so it can be tested.
 import { ym, dayNo, daysIn, addMonths, sameDay, dates, addDays, isWeekend, monthName } from './dates.js';
 export const r2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
-export const total = l => r2(l.reduce((a, e) => a + e.amount, 0));
+/** What an expense cost you. Money someone pays back comes off only once you have it (`backGot`), in the month you bought the item. */
+export const cost = e => e.backGot ? r2(Math.max(0, e.amount - (e.backAmt || 0))) : e.amount;
+export const total = l => r2(l.reduce((a, e) => a + cost(e), 0));
 export const live = o => Object.values(o).filter(x => !x.del);
 export const byDate = (a, b) => b.date.localeCompare(a.date) || b.at - a.at;
 
@@ -32,7 +34,10 @@ export function upcoming(S, today, until) {
   return out.sort((a, b) => a.date.localeCompare(b.date));
 }
 export const budgetOf = (S, m) => { const b = S.budgets[m]; return b && !b.del ? b.amount : null; };
-const sumBy = (l, f) => { const o = {}; for (const e of l) o[f(e)] = r2((o[f(e)] || 0) + e.amount); return o; };
+const sumBy = (l, f) => { const o = {}; for (const e of l) o[f(e)] = r2((o[f(e)] || 0) + cost(e)); return o; };
+/** Expenses someone still has to pay you back for, oldest first. */
+export const waiting = S => live(S.expenses).filter(e => e.backWho && !e.backGot).sort((a, b) => byDate(b, a));
+export const owedBack = l => r2(l.reduce((a, e) => a + e.backAmt, 0));
 
 export function month(S, m, today) {
   const list = live(S.expenses).filter(e => ym(e.date) === m).sort(byDate), all = dates(m), last = all[all.length - 1];
@@ -87,7 +92,7 @@ export function year(S, y, today) {
   const pick = f => full.length ? full.reduce((a, b) => f(b.spent, a.spent) ? b : a) : null, known = ms.reduce((a, x) => a + x.known.length, 0), spent = total(list);
   return { y, ms, list, spent, full, limited: lim, over: ms.filter(x => x.limit !== null && x.spent > x.limit), kept: lim.filter(x => x.spent <= x.limit).length,
     low: full.length > 1 ? pick((a, b) => a < b) : null, high: full.length > 1 ? pick((a, b) => a > b) : null, avg: full.length ? r2(full.reduce((a, x) => a + x.spent, 0) / full.length) : null,
-    byCat: sumBy(list, e => e.cat), byPay: sumBy(list, e => e.pay), rec: total(list.filter(e => e.ruleId)), quiet: ms.reduce((a, x) => a + x.quiet, 0), perDay: known ? r2(spent / known) : 0, big: list.reduce((a, e) => e.amount > (a?.amount || 0) ? e : a, null) };
+    byCat: sumBy(list, e => e.cat), byPay: sumBy(list, e => e.pay), rec: total(list.filter(e => e.ruleId)), quiet: ms.reduce((a, x) => a + x.quiet, 0), perDay: known ? r2(spent / known) : 0, big: list.reduce((a, e) => cost(e) > (a ? cost(a) : 0) ? e : a, null) };
 }
 /** Average of the last few finished months; null until there is one. */
 export function usual(S, today) {
@@ -95,8 +100,8 @@ export function usual(S, today) {
   return out.length ? r2(out.reduce((a, b) => a + b, 0) / out.length) : null;
 }
 export function topItems(list, n = 5) {
-  const o = {}; for (const e of list) { if (e.est || e.ruleId) continue; const k = e.name.toLowerCase(), x = o[k] ||= { name: e.name, cat: e.cat, n: 0, total: 0 }; x.n++; x.total = r2(x.total + e.amount); }
-  return Object.values(o).sort((a, b) => b.total - a.total).slice(0, n);
+  const o = {}; for (const e of list) { if (e.est || e.ruleId) continue; const k = e.name.toLowerCase(), x = o[k] ||= { name: e.name, cat: e.cat, n: 0, total: 0 }; x.n++; x.total = r2(x.total + cost(e)); }
+  return Object.values(o).filter(x => x.total > 0).sort((a, b) => b.total - a.total).slice(0, n);
 }
 /** One-tap favourites: things bought at least twice in the last 60 days, most frequent first. The latest price is used. */
 export function favourites(S, today, n = 8) {
@@ -137,7 +142,7 @@ export function insights(S, today, f, cname) {
     if (dn[1] < 0) out.push([`You cut back on ${cname(dn[0]).toLowerCase()}`, `${f(-dn[1])} less than the same days in ${monthName(c.prev)}.`]); }
   const t = topItems(x.list, 20).filter(i => i.n > 2).sort((a, b) => b.n - a.n)[0];
   if (t) out.push([`${t.name}, ${t.n} times this month`, `Together that comes to ${f(t.total)}.`]);
-  if (x.list.length > 4) { const k = first(x.byCat); out.push([`${cname(k[0])} leads this month`, `${f(k[1])}, which is ${Math.round(k[1] / x.spent * 100)}% of everything you spent.`]); }
+  if (x.list.length > 4 && x.spent > 0) { const k = first(x.byCat); out.push([`${cname(k[0])} leads this month`, `${f(k[1])}, which is ${Math.round(k[1] / x.spent * 100)}% of everything you spent.`]); }
   if (x.quiet) out.push([`${x.quiet} no-spend ${x.quiet === 1 ? 'day' : 'days'} so far`, 'Every one of them leaves more for the days that matter.']);
   return out;
 }

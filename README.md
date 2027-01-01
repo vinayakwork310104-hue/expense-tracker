@@ -13,6 +13,7 @@
 - `Kal petrol 500 by card`
 - `Phone EMI 2400 for 3 months`
 - `Blinkit se doodh 60` (saved as "Milk from Blinkit")
+- `Sabzi 200, mom will pay back` or `Groceries 500 reimbursed by dad` (comes off your spending once you get the money)
 - `Lent Rahul 500`, `Rahul ne 200 wapas kiye`, `Borrowed 1000 from Priya`, `Paid back 300 to Priya`
 
 Hindi words are saved in English. Money lent or borrowed is kept apart from spending.

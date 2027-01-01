@@ -6,7 +6,7 @@ import { EN, SCRIPT, PHRASES, DISH, spell } from './hindi.js';
 const DEV = Object.fromEntries('चाय chai|कॉफी coffee|सब्जी sabzi|सब्जियां sabzi|दूध doodh|दही dahi|सेब apple|केला kela|केले kela|आम aam|फल fruit|अंडे ande|अंडा anda|ब्रेड bread|आटा atta|चावल chawal|दाल dal|तेल tel|चीनी cheeni|पनीर paneer|पानी paani|किराना kirana|राशन ration|आलू aloo|प्याज pyaz|टमाटर tamatar|समोसा samosa|समोसे samose|नाश्ता nashta|खाना khana|लंच lunch|डिनर dinner|पिज्जा pizza|बर्गर burger|मोमोज momos|मिठाई mithai|ऑटो auto|रिक्शा riksha|बस bus|मेट्रो metro|ट्रेन train|टैक्सी taxi|कैब cab|ओला ola|उबर uber|पेट्रोल petrol|डीजल diesel|पार्किंग parking|कपड़े kapde|कपडे kapde|जूते joote|शर्ट shirt|किताब book|बिजली bijli|बिल bill|रिचार्ज recharge|गैस gas|किराया kiraya|फिल्म film|मूवी movie|दवाई dawai|दवा dawa|डॉक्टर doctor|ईएमआई emi|रुपये rs|रुपए rs|रूपये rs|रुपया rs|रूपए rs|और aur|फिर phir|कैश cash|नकद cash|यूपीआई upi|कार्ड card|पेटीएम paytm|पे pe|पर par|में mein|का ka|के ke|की ki|को ko|से se|आज aaj|कल kal|परसों parso|खर्च kharch|खर्चा kharcha|किए kiye|किये kiye|किया kiya|दिए diye|दिये diye|दिया diya|लिया liya|लिए liye|मैंने maine|हर har|महीने mahine|महीना mahina|सौ sau|हजार hazaar|लाख lakh|डेढ़ dedh|ढाई dhai|साढ़े sadhe|एक ek|दो do|तीन teen|चार char|पांच paanch|पाँच paanch|छह chhe|सात saat|आठ aath|नौ nau|दस das|बीस bees|तीस tees|चालीस chalis|पचास pachas|साठ saath|सत्तर sattar|अस्सी assi|नब्बे nabbe'.split('|').map(x => x.split(' ')));
 const strip = s => s.normalize('NFD').replace(/\u093c/g, '').normalize('NFC');
 for (const [k, v] of Object.entries(SCRIPT)) DEV[k] ??= v;
-Object.assign(DEV, { उधार: 'udhaar', वापस: 'wapas', वापिस: 'wapas', लौटाया: 'lautaya', लौटाए: 'lautaye', ने: 'ne', मुझे: 'mujhe', मुझसे: 'mujhse', मिले: 'mile', मिला: 'mila', पैसे: 'paise', ली: 'li', दी: 'di', की: 'ki', वाला: 'wala', वाली: 'wali', पत्ती: 'patti', खरीदा: 'kharida', खरीदे: 'kharide' });
+Object.assign(DEV, { उधार: 'udhaar', वापस: 'wapas', वापिस: 'wapas', लौटाया: 'lautaya', लौटाए: 'lautaye', ने: 'ne', मुझे: 'mujhe', मुझसे: 'mujhse', मिले: 'mile', मिला: 'mila', पैसे: 'paise', ली: 'li', दी: 'di', की: 'ki', वाला: 'wala', वाली: 'wali', पत्ती: 'patti', खरीदा: 'kharida', खरीदे: 'kharide', मम्मी: 'mummy', माँ: 'maa', मां: 'maa', पापा: 'papa', देगी: 'degi', देगा: 'dega', देंगे: 'denge', देंगी: 'dengi', दे: 'de', कर: 'kar' });
 for (const k of Object.keys(DEV)) DEV[strip(k)] = DEV[k];
 
 const NUM = { ek: 1, one: 1, do: 2, two: 2, teen: 3, three: 3, char: 4, chaar: 4, four: 4, paanch: 5, panch: 5, five: 5, chhe: 6, chhah: 6, che: 6, six: 6, saat: 7, seven: 7, aath: 8, eight: 8, nau: 9, nine: 9, das: 10, ten: 10, eleven: 11, gyarah: 11, twelve: 12, barah: 12, thirteen: 13, terah: 13, fourteen: 14, chaudah: 14, fifteen: 15, pandrah: 15, sixteen: 16, solah: 16, seventeen: 17, satrah: 17, eighteen: 18, atharah: 18, nineteen: 19, unnis: 19, twenty: 20, bees: 20, pachees: 25, pachis: 25, thirty: 30, tees: 30, paintees: 35, forty: 40, chalis: 40, chaalis: 40, paintalis: 45, fifty: 50, pachas: 50, pachaas: 50, pachpan: 55, sixty: 60, saath: 60, sixtyfive: 65, seventy: 70, sattar: 70, pachhattar: 75, eighty: 80, assi: 80, ninety: 90, nabbe: 90, dedh: 1.5, dhai: 2.5, adhai: 2.5 };
@@ -163,6 +163,34 @@ export function parse(text, { today, learned = {} }) {
   const said = items.filter(x => x.pay); if (said.length === 1 && items[items.length - 1].pay) items.forEach(x => { x.pay = said[0].pay; });
   items.forEach(x => { x.date = date || today; });
   return { items, repeat, split };
+}
+
+const KIN = Object.assign(Object.create(null), { mom: 'Mom', mum: 'Mom', mummy: 'Mom', mumma: 'Mom', mommy: 'Mom', mammi: 'Mom', maa: 'Mom', dad: 'Dad', papa: 'Dad', daddy: 'Dad', pappa: 'Dad' });
+/** One spelling for each parent, so "mummy" and "Mom" are the same person. */
+export const person = s => { const t = String(s).trim().replace(/\s+/g, ' ').replace(/^(my|meri|mere|mera) (?=\S)/i, ''); return (KIN[t.toLowerCase()] || t.replace(/(^|\s)\S/g, c => c.toUpperCase())).slice(0, 40); };
+const AUX = '(?:(?:will|is|are|has|have|had|going|to|gonna|be|been|already|would|should) )*', FILL = '(?: (?:me|it|this|that|the|money|paise|amount|all|for))*';
+const BACK_EN = new RegExp(`(?:^| )(${AUX}(?:(?:pay|paying|paid|give|giving|gave|given|return|returning|returned|send|sending|sent)${FILL} back|reimburs(?:e|es|ed|ing))(?: me)?|(?:will|is going to|gonna) (?:pay|give|reimburse)(?: me)?|is paying(?: me)?)(?= |$)`);
+const BACK_HI = /(?:^| )((?:ne )?(?:(?:paise|paisa|mujhe|ye|yeh) )*(?:(?:wapas|vapas|waapas|wapis) )?(?:paise )?(?:(?:de|kar) )?(?:degi|dega|denge|dengi|karegi|karega|karenge|diye|diya|di|kiye|kiya))(?= |$)/;
+/**
+ * Something bought that someone pays back: "Sabzi 200, mom will pay back". Null for anything else.
+ * `got` is true when the money has already come. `rest` is the expense without that part.
+ */
+export function parseBack(text, { today, learned = {} }) {
+  const tk = tokens(String(text).replace(/['’]ll\b/gi, ' will')), s = tk.map(x => x.t).join(' '); if (tk.some(x => LEND.has(x.t) || BORROW.has(x.t) || UDHAAR.has(x.t))) return null;
+  let m = BACK_EN.exec(s), hindi = false; if (!m) { m = BACK_HI.exec(s); hindi = true; if (m && !/wapas|vapas|waapas|wapis|paise|paisa|deg|deng|kareg|kareng/.test(m[1])) m = null; } if (!m) return null;
+  const at = m.index + (m[0].startsWith(' ') ? 1 : 0), from = at ? s.slice(0, at).trim().split(' ').length : 0, len = m[1].split(' ').length, before = tk.slice(0, from), after = tk.slice(from + len); let who = [];
+  const word = x => x && !x.amt && !isNum(x.t) && !RS.has(x.t) && !SEP.has(x.t) && !(x.t in PAY1) && x.t !== 'card' && !(x.t in NUM) && !(x.t in MUL);
+  if (after[0]?.t === 'by' && word(after[1])) { who = [after[1]]; after.splice(0, 2); }
+  else {
+    const cut = before.findLastIndex(x => SEP.has(x.t)), tail = cut >= 0 ? before.slice(cut + 1) : [];
+    if (tail.length && tail.length < 4 && tail.every(word)) { who = tail; before.splice(cut); } else if (word(before[before.length - 1]) && (before.length > 1 || after.length)) { who = [before.pop()]; if (['my', 'meri', 'mere', 'mera'].includes(before[before.length - 1]?.t)) before.pop(); }
+  }
+  if (who.length === 1 && ['i', 'maine', 'mene', 'we'].includes(who[0].t)) return null;
+  if (who.length === 1 && ['he', 'she', 'they', 'someone', 'it', 'which', 'that', 'this', 'ne'].includes(who[0].t)) who = []; if (hindi && !who.length) return null;
+  while (before.length && SEP.has(before[before.length - 1].t)) before.pop(); while (after.length && SEP.has(after[0].t)) after.shift();
+  const rest = [...before, ...after].map(x => x.raw).join(' '), r = parse(rest, { today, learned }), name = who.map(x => /[\u0900-\u097f]/.test(x.raw) ? x.t : x.raw).join(' ');
+  if (!r.items.length || r.items.some(i => !i.name || !i.amount) || (!who.length && (!before.length || !r.items.every(i => i.sure)))) return null;
+  return { who: person(name), got: !/\b(will|going|gonna|be|is|are|would|should|pay|give|return|send|reimburse|degi|dega|denge|dengi|karegi|karega|karenge)\b/.test(m[1]), items: r.items };
 }
 
 const LEND = set('lent lend lended loaned'), BORROW = set('borrowed borrow'), UDHAAR = set('udhaar udhar udhaari'), RETURN = set('returned repaid wapas vapas waapas wapis lautaya lautaye lautaa'), TOOK = set('liya liye li le'), GAVE = set('diya diye di de kiya kiye kar'), GOT = set('got received mila mile mil'), ME = set('me mujhe mujhko'), SELF = set('i maine mene');

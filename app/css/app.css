@@ -38,6 +38,7 @@ header nav a:hover{color:var(--cream);background:#ffffff0f}header nav a[aria-cur
 .row{display:flex;align-items:center;gap:12px;width:100%;padding:9px 6px;margin:0 -6px;width:calc(100% + 12px);border-radius:12px;font-size:15.5px;transition:background .15s}
 .row:hover,.cat:hover,.l:hover{background:#ffffff0f}
 .row b,.kv b,.l b,.cat b{font-weight:600;white-space:nowrap}.grow{flex:1;overflow-wrap:anywhere}
+.row .bk{display:block;color:#ffcf70}.row .bk.got{color:#7fe0b4}.row.owe:hover{background:none}.row.owe .grow{text-align:left;min-height:44px}.row.owe .btn{padding:0 14px}#backin .chips{margin-top:14px}#backbox{margin-top:14px}#backin .sub{margin-top:10px}
 .row small{display:block;color:var(--dim);font-size:13.5px;line-height:1.35}
 .ico{width:34px;height:34px;flex:none;display:block}
 .cat{display:block;width:calc(100% + 12px);margin:0 -6px;padding:6px;border-radius:10px;font-size:15px}
